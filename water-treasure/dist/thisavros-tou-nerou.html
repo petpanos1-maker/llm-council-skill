@@ -1,0 +1,1898 @@
+<title>Ο Θησαυρός του Νερού</title>
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   Ο ΘΗΣΑΥΡΟΣ ΤΟΥ ΝΕΡΟΥ — Σταθμός 1
+   Στυλ για μικρά παιδιά: μεγάλα κουμπιά, καθαρή γραμματοσειρά,
+   υψηλή αντίθεση, δουλεύει σε tablet και σε προτζέκτορα τάξης.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  --sea-deep: #0b3954;
+  --sea: #1c7fb5;
+  --sea-light: #2a9dd6;
+  --sky: #bfe3f5;
+  --sand: #f6e7c3;
+  --sand-dark: #e6d0a3;
+  --wood: #8a5a2b;
+  --gold: #ffb703;
+  --gold-light: #ffe066;
+  --ok: #2e9e4f;
+  --ink: #16232b;
+
+  --radius: 22px;
+  --shadow: 0 10px 30px rgba(11, 57, 84, 0.25);
+  --tap: 64px;                 /* ελάχιστο ύψος κουμπιού για παιδικά δάχτυλα */
+  --font: "Verdana", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--sea-deep);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 18px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Σκελετός ────────────────────────────────────────────────── */
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background:
+    radial-gradient(120% 80% at 50% 0%, #1d6a95 0%, var(--sea-deep) 70%);
+}
+
+/* ── Μπάρα κορυφής ───────────────────────────────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px clamp(10px, 3vw, 24px);
+  background: rgba(11, 57, 84, 0.9);
+  color: #fff;
+  border-bottom: 3px solid rgba(255, 255, 255, 0.15);
+  flex-wrap: wrap;
+}
+
+.topbar__title { display: flex; flex-direction: column; line-height: 1.15; }
+.topbar__station { font-size: 0.75rem; letter-spacing: 0.12em; opacity: 0.8; }
+.topbar__name { font-size: 1.15rem; font-weight: 700; }
+
+.topbar__tools { margin-inline-start: auto; display: flex; gap: 8px; }
+
+.icon-btn {
+  min-width: 52px;
+  min-height: 52px;
+  font-size: 1.4rem;
+  border-radius: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  cursor: pointer;
+}
+.icon-btn:hover { background: rgba(255, 255, 255, 0.2); }
+.icon-btn[aria-pressed="false"] { opacity: 0.45; }
+
+/* Δείκτης βημάτων */
+.steps {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.steps li {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  transition: background 0.3s, transform 0.3s;
+}
+.steps li.is-done { background: var(--gold); }
+.steps li.is-current { background: #fff; transform: scale(1.35); }
+
+/* ── Σκηνή ───────────────────────────────────────────────────── */
+.stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(10px, 2.5vw, 28px);
+}
+
+.screen { width: 100%; max-width: 1100px; }
+.screen[hidden] { display: none; }
+
+/* ── Οθόνη έναρξης ───────────────────────────────────────────── */
+.start__card {
+  background: var(--sand);
+  border: 6px solid var(--wood);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: clamp(20px, 5vw, 48px);
+  text-align: center;
+}
+.start__headline {
+  margin: 0 0 12px;
+  font-size: clamp(1.8rem, 6vw, 3rem);
+  color: var(--sea-deep);
+  letter-spacing: 0.04em;
+}
+.start__text { font-size: clamp(1rem, 2.6vw, 1.3rem); margin: 0 0 28px; }
+.start__hint {
+  margin: 24px auto 0;
+  max-width: 46ch;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+/* ── Κουμπιά ─────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: var(--tap);
+  padding: 14px 28px;
+  margin: 6px;
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--sea);
+  border: none;
+  border-bottom: 6px solid #145d85;
+  border-radius: 18px;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.2s;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn:active { transform: translateY(3px); border-bottom-width: 3px; }
+.btn:focus-visible { outline: 4px solid var(--gold-light); outline-offset: 3px; }
+
+.btn--huge {
+  min-height: 84px;
+  font-size: clamp(1.2rem, 3.4vw, 1.7rem);
+  padding: 18px 46px;
+  background: var(--gold);
+  border-bottom-color: #c98a00;
+  color: var(--sea-deep);
+}
+.btn--big { min-height: 72px; font-size: 1.25rem; }
+.btn--small { min-height: 48px; padding: 8px 18px; font-size: 0.95rem; }
+.btn--ghost {
+  background: transparent;
+  color: inherit;
+  border: 3px solid currentColor;
+  border-bottom-width: 3px;
+}
+.btn--ghost:active { transform: translateY(2px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn.is-pulsing { animation: pulse 1.1s ease-in-out infinite; }
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+/* ── Βίντεο ──────────────────────────────────────────────────── */
+.videostage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  background: #06222f;
+  border: 6px solid var(--wood);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.videostage__video {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  background: #06222f;
+}
+.videostage__video[hidden] { display: none; }
+
+/* Placeholder καρέ αντί για πραγματικό βίντεο */
+.placeholder {
+  position: absolute; inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: clamp(16px, 4vw, 44px);
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(160deg, #2a9dd6, #0b3954);
+}
+.placeholder[data-palette="sun"]  { background: linear-gradient(160deg, #ffd166, #f4791f); color: #2b1a00; }
+.placeholder[data-palette="sea"]  { background: linear-gradient(160deg, #7ed0f0, #0b3954); }
+.placeholder[data-palette="gold"] { background: linear-gradient(160deg, #ffe066, #b9770e); color: #2b1a00; }
+
+.placeholder__badge {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.25);
+  color: #fff;
+}
+.placeholder__subtitle { margin: 0; font-size: clamp(1.1rem, 3vw, 1.6rem); font-weight: 700; }
+.placeholder__line {
+  margin: 0;
+  max-width: 34ch;
+  font-size: clamp(1rem, 2.6vw, 1.35rem);
+  line-height: 1.45;
+  min-height: 3.2em;
+}
+.placeholder__note { position: absolute; bottom: 62px; font-size: 0.75rem; opacity: 0.75; margin: 0; }
+
+/* ── ΚΙΝΟΥΜΕΝΗ ΣΚΗΝΗ (το «βίντεο» όσο λείπουν τα γυρίσματα) ──── */
+.ct-stage { position: absolute; inset: 0; overflow: hidden; background: #7fd4f0; }
+.ct-svg {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  transition: transform 1.1s cubic-bezier(.22, .61, .36, 1);
+  transform-origin: 50% 60%;
+}
+
+/* Κάμερα: μικρό ζουμ προς αυτόν που μιλάει */
+.ct-stage[data-focus="wide"]  .ct-svg { transform: scale(1); }
+.ct-stage[data-focus="left"]  .ct-svg { transform: scale(1.07) translate(4%, 1%); }
+.ct-stage[data-focus="right"] .ct-svg { transform: scale(1.07) translate(-5%, 1%); }
+
+/* Ουρανός ανά σκηνή */
+.ct-stage[data-palette="sun"]  .ct-sky-top { stop-color: #ffd27f; }
+.ct-stage[data-palette="sun"]  .ct-sky-bottom { stop-color: #ffeecf; }
+.ct-stage[data-palette="gold"] .ct-sky-top { stop-color: #ffc65c; }
+.ct-stage[data-palette="gold"] .ct-sky-bottom { stop-color: #fff2d0; }
+
+/* Κάθε κινούμενο κομμάτι περιστρέφεται γύρω από τον ΔΙΚΟ του άξονα
+   (χωρίς fill-box, το SVG μετράει τις συντεταγμένες πάνω σε όλη τη σκηνή). */
+.ct-sunrays, .ct-sundisc, .ct-ship, .ct-wisp,
+.ct-body, .ct-head, .ct-eyes, .ct-mouth-wrap, .ct-arm { transform-box: fill-box; }
+
+/* Ήλιος, σύννεφα, κύματα */
+.ct-sunrays { animation: ct-spin 26s linear infinite; transform-origin: 50% 50%; }
+.ct-sundisc { animation: ct-pulse 4.2s ease-in-out infinite; transform-origin: 50% 50%; }
+.ct-cloud--1 { animation: ct-drift 46s linear infinite; }
+.ct-cloud--2 { animation: ct-drift 62s linear infinite; }
+.ct-wave--back  { animation: ct-swell 9s ease-in-out infinite; }
+.ct-wave--mid   { animation: ct-swell 7s ease-in-out infinite reverse; }
+.ct-wave--front { animation: ct-swell 5.5s ease-in-out infinite; }
+.ct-sparkles { animation: ct-glint 3.4s ease-in-out infinite; }
+.ct-ship { animation: ct-rock 6.5s ease-in-out infinite; transform-origin: 50% 100%; }
+
+@keyframes ct-spin  { to { transform: rotate(360deg); } }
+@keyframes ct-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes ct-drift { from { transform: translateX(-260px); } to { transform: translateX(1700px); } }
+@keyframes ct-swell { 0%, 100% { transform: translate(-60px, 0); } 50% { transform: translate(0, -14px); } }
+@keyframes ct-glint { 0%, 100% { opacity: .35; } 50% { opacity: .9; } }
+@keyframes ct-rock  { 0%, 100% { transform: rotate(-.5deg); } 50% { transform: rotate(.5deg); } }
+
+/* Ατμός — ανάβει όταν το beat το ζητάει */
+.ct-stage[data-fx="steam"] .ct-steam { opacity: 1; }
+.ct-steam { transition: opacity .8s ease; }
+.ct-wisp { animation: ct-rise 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.ct-wisp--2 { animation-delay: .7s; }
+.ct-wisp--3 { animation-delay: 1.4s; }
+.ct-wisp--4 { animation-delay: 2.1s; }
+@keyframes ct-rise {
+  0%   { transform: translateY(20px) scaleY(.5); opacity: 0; }
+  40%  { opacity: .95; }
+  100% { transform: translateY(-120px) scaleY(1.15); opacity: 0; }
+}
+
+/* Ο χάρτης λάμπει στην ανταμοιβή */
+.ct-stage[data-fx="map"] .ct-map-glow { opacity: 1; animation: ct-glow 1.6s ease-in-out infinite; }
+@keyframes ct-glow { 0%, 100% { opacity: .25; } 50% { opacity: .85; } }
+
+/* ── Οι πειρατές ─────────────────────────────────────────────── */
+.ct-body { animation: ct-idle 3.6s ease-in-out infinite; transform-origin: 50% 100%; }
+.ct-char--pirogos .ct-body { animation-duration: 3.1s; animation-delay: -.9s; }
+@keyframes ct-idle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-10px) rotate(.7deg); }
+}
+
+.ct-head { animation: ct-nod 4.4s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes ct-nod { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.8deg); } }
+
+.ct-eyes { animation: ct-blink 5.2s infinite; transform-origin: 50% 50%; }
+.ct-char--pirogos .ct-eyes { animation-delay: -2.4s; }
+@keyframes ct-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95%           { transform: scaleY(.08); }
+}
+
+.ct-mouth-wrap { transform: scaleY(.35); transform-origin: 50% 40%; }
+.is-talking .ct-mouth-wrap { animation: ct-talk .26s ease-in-out infinite; }
+@keyframes ct-talk {
+  0%, 100% { transform: scaleY(.3) scaleX(1); }
+  50%      { transform: scaleY(1.05) scaleX(.9); }
+}
+
+.ct-char { transition: transform .8s cubic-bezier(.22, .61, .36, 1); }
+.ct-arm { transition: transform .55s cubic-bezier(.34, 1.3, .64, 1); }
+.ct-arm--front { transform-origin: 92% 4%; }
+.ct-arm--back  { transform-origin: 8% 4%; }
+
+/* Χειρονομίες: μπαίνουν από το πεδίο `gesture` του beat */
+/* Θετική γωνία = το χέρι ανοίγει προς τα έξω, αρνητική = προς το σώμα. */
+[data-gesture="point"] .ct-arm--front { transform: rotate(62deg); }
+[data-gesture="up"]    .ct-arm--front { transform: rotate(136deg); }
+[data-gesture="up"]    .ct-arm--back  { transform: rotate(-136deg); }
+[data-gesture="wipe"]  .ct-arm--front { transform: rotate(-118deg); }
+[data-gesture="laugh"] .ct-arm--back  { transform: rotate(-44deg); }
+[data-gesture="laugh"] .ct-body       { animation: ct-laugh .5s ease-in-out infinite; }
+[data-gesture="clap"]  .ct-arm--front { animation: ct-clap .36s ease-in-out infinite; }
+[data-gesture="clap"]  .ct-arm--back  { animation: ct-clap-back .36s ease-in-out infinite; }
+[data-gesture="shrug"] .ct-arm--front { transform: rotate(34deg); }
+[data-gesture="shrug"] .ct-arm--back  { transform: rotate(-34deg); }
+@keyframes ct-laugh {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%      { transform: translateY(-14px) rotate(2deg); }
+}
+@keyframes ct-clap {
+  0%, 100% { transform: rotate(-58deg); }
+  50%      { transform: rotate(-86deg); }
+}
+@keyframes ct-clap-back {
+  0%, 100% { transform: rotate(58deg); }
+  50%      { transform: rotate(86deg); }
+}
+
+/* Ο ομιλητής έρχεται λίγο μπροστά */
+.ct-char.is-active { filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .22)); }
+
+/* ── Συννεφάκι διαλόγου & υπότιτλος ──────────────────────────── */
+.ct-bubble {
+  position: absolute;
+  top: 7%;
+  max-width: min(46%, 520px);
+  padding: 16px 22px 18px;
+  background: #fffdf6;
+  border: 5px solid #22303a;
+  border-radius: 26px;
+  box-shadow: 0 10px 0 rgba(34, 48, 58, .18);
+  animation: ct-pop .34s cubic-bezier(.2, 1.5, .4, 1);
+}
+.ct-bubble[hidden] { display: none; }
+.ct-bubble[data-side="left"]  { left: 5%; }
+.ct-bubble[data-side="right"] { right: 5%; }
+.ct-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -30px;
+  width: 0; height: 0;
+  border: 18px solid transparent;
+  border-top-color: #22303a;
+}
+.ct-bubble[data-side="left"]::after  { left: 44px; }
+.ct-bubble[data-side="right"]::after { right: 44px; }
+.ct-bubble__who {
+  display: block;
+  font-size: .72rem;
+  letter-spacing: .12em;
+  color: #8a5a2b;
+  margin-bottom: 4px;
+}
+.ct-bubble__text {
+  margin: 0;
+  color: #16232b;
+  font-size: clamp(.95rem, 2.1vw, 1.35rem);
+  font-weight: 700;
+  line-height: 1.35;
+  min-height: 2.7em;
+}
+@keyframes ct-pop {
+  0%   { transform: scale(.7) translateY(14px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+/* Ο διάλογος φαίνεται ήδη στο συννεφάκι — ο υπότιτλος μένει μόνο για
+   τους αναγνώστες οθόνης, ώστε να μη σκεπάζει τους πειρατές. */
+.ct-caption {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-svg { transition: none; }
+}
+
+/* Μπάρα ελέγχου βίντεο */
+.videobar {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 8px 12px 10px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.6) 40%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.videobar__progress {
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.3);
+  overflow: hidden;
+}
+.videobar__progress span {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--gold);
+  transition: width 0.25s linear;
+}
+.videobar__buttons { display: flex; justify-content: flex-end; gap: 6px; }
+.videobar .btn--ghost { color: #fff; }
+.videostage.is-overlaid .videobar { display: none; }
+
+/* ── Overlays πάνω στο βίντεο ─────────────────────────────────── */
+.overlay {
+  position: absolute; inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 3vw, 32px);
+  background: rgba(6, 34, 47, 0.92);
+  overflow-y: auto;
+  animation: fadein 0.35s ease;
+}
+.overlay[hidden] { display: none; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+.overlay__inner { width: 100%; max-width: 900px; text-align: center; color: #fff; }
+.overlay__title {
+  margin: 0 0 8px;
+  font-size: clamp(1.15rem, 3.2vw, 1.9rem);
+  line-height: 1.25;
+}
+.overlay__helper { margin: 0 0 18px; opacity: 0.85; font-size: 0.95rem; }
+.overlay__hint { margin: 10px 0 0; font-size: 0.85rem; opacity: 0.75; }
+
+/* Επιλογές quiz */
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+.option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 12px;
+  min-height: 180px;
+  background: var(--sand);
+  color: var(--ink);
+  border: 4px solid transparent;
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.2s;
+}
+.option:hover { transform: translateY(-4px); }
+.option:focus-visible { outline: 4px solid var(--gold-light); outline-offset: 3px; }
+.option img { width: 86px; height: 86px; pointer-events: none; }
+.option.is-correct { border-color: var(--ok); background: #dff3e3; }
+.option.is-chosen { border-color: var(--gold); }
+.option.is-dimmed { opacity: 0.55; }
+.options.is-answered .option { cursor: default; }
+
+.feedback {
+  margin-top: 18px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius);
+}
+.feedback__text { margin: 0 0 12px; font-size: clamp(1.05rem, 2.8vw, 1.4rem); font-weight: 700; }
+
+/* ── Σωματικό παιχνίδι ───────────────────────────────────────── */
+.overlay--quest { background: rgba(6, 34, 47, 0.96); }
+
+.quest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 4vw, 40px);
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.quest__svg { width: 104px; height: 174px; }
+.quest__sun { transform-origin: 94px 26px; animation: shine 3.2s ease-in-out infinite; }
+.wisp { animation: rise 3s ease-in-out infinite; transform-origin: bottom; }
+.wisp--2 { animation-delay: 0.5s; }
+.wisp--3 { animation-delay: 1s; }
+@keyframes rise {
+  0%   { transform: translateY(12px) scaleY(0.6); opacity: 0.2; }
+  45%  { transform: translateY(0) scaleY(1); opacity: 1; }
+  100% { transform: translateY(-46px) scaleY(1.1); opacity: 0; }
+}
+@keyframes shine {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+
+.quest__steps {
+  text-align: start;
+  margin: 0;
+  padding-inline-start: 24px;
+  max-width: 32ch;
+  font-size: clamp(1rem, 2.4vw, 1.25rem);
+  line-height: 1.5;
+}
+.quest__steps li { margin-bottom: 6px; }
+
+/* Χρονόμετρο */
+.timer { position: relative; width: 132px; height: 132px; margin: 4px auto 10px; }
+.timer__ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+.timer__track, .timer__fill { fill: none; stroke-width: 12; }
+.timer__track { stroke: rgba(255, 255, 255, 0.2); }
+.timer__fill {
+  stroke: var(--gold);
+  stroke-linecap: round;
+  stroke-dasharray: 326.7;         /* 2πr, r = 52 */
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1s linear;
+}
+.timer.is-finished .timer__fill { stroke: var(--ok); }
+.timer__count {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* ── Ανταμοιβή / χάρτης ──────────────────────────────────────── */
+.screen--reward { text-align: center; }
+.reward__title {
+  color: var(--gold-light);
+  font-size: clamp(1.3rem, 4vw, 2.2rem);
+  margin: 0 0 16px;
+}
+.reward__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 760px) {
+  .reward__grid { grid-template-columns: 1fr; }
+}
+
+.mapholder {
+  background: var(--sand-dark);
+  border: 6px solid var(--wood);
+  border-radius: var(--radius);
+  padding: 10px;
+  box-shadow: var(--shadow);
+}
+.mapholder svg { width: 100%; height: auto; display: block; }
+
+/* Κλειδωμένα / ξεκλείδωτα κομμάτια χάρτη */
+.map-piece .piece-art { opacity: 0; transition: opacity 0.9s ease; }
+.map-piece .piece-lock { opacity: 1; transition: opacity 0.9s ease; }
+.map-piece.is-unlocked .piece-art { opacity: 1; }
+.map-piece.is-unlocked .piece-lock { opacity: 0; }
+.map-piece.is-revealing .piece-art { animation: reveal 1.4s ease forwards; }
+@keyframes reveal {
+  0%   { opacity: 0; filter: blur(14px); }
+  100% { opacity: 1; filter: blur(0); }
+}
+.piece-title { font: 700 20px var(--font); fill: #0b3954; }
+.piece-question { font: 700 64px var(--font); fill: #8a6b3b; opacity: 0.7; }
+
+.reward__side { display: flex; flex-direction: column; gap: 14px; }
+.piececard, .itemcard {
+  margin: 0;
+  background: var(--sand);
+  border: 5px solid var(--wood);
+  border-radius: var(--radius);
+  padding: 12px;
+  box-shadow: var(--shadow);
+  animation: pop 0.6s ease;
+}
+.piececard img, .itemcard img { width: 100%; height: auto; max-height: 190px; object-fit: contain; }
+.piececard figcaption, .itemcard figcaption {
+  margin-top: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--sea-deep);
+}
+@keyframes pop {
+  0%   { transform: scale(0.7) rotate(-6deg); opacity: 0; }
+  60%  { transform: scale(1.06) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); }
+}
+
+/* ── Μετάβαση ────────────────────────────────────────────────── */
+.transition__card {
+  background: var(--sand);
+  border: 6px solid var(--wood);
+  border-radius: var(--radius);
+  padding: clamp(20px, 5vw, 48px);
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.transition__eyebrow { margin: 0; letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.8rem; opacity: 0.7; }
+.transition__title { margin: 6px 0 14px; font-size: clamp(1.4rem, 4.4vw, 2.3rem); color: var(--sea-deep); }
+.transition__text { margin: 0 auto 20px; max-width: 44ch; font-size: 1.05rem; }
+.transition__buttons { display: flex; flex-wrap: wrap; justify-content: center; }
+
+/* ── Τσάντα / inventory ──────────────────────────────────────── */
+.bag {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px clamp(10px, 3vw, 24px);
+  background: rgba(11, 57, 84, 0.92);
+  border-top: 3px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+  min-height: 74px;
+}
+.bag__label { font-size: 0.9rem; opacity: 0.8; }
+.bag__items { display: flex; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.bag__items li {
+  width: 56px; height: 56px;
+  display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px dashed rgba(255, 255, 255, 0.35);
+  border-radius: 14px;
+  animation: pop 0.6s ease;
+}
+.bag__items img { width: 40px; height: 46px; }
+
+/* ── Προσβασιμότητα: λιγότερη κίνηση ─────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Μικρές οθόνες σε οριζόντια θέση ─────────────────────────── */
+@media (max-height: 480px) and (orientation: landscape) {
+  .topbar { padding: 4px 10px; }
+  .bag { min-height: 58px; }
+  .timer { width: 96px; height: 96px; }
+  .timer__count { font-size: 1.9rem; }
+  .quest__svg { width: 62px; height: 104px; }
+}
+
+</style>
+
+
+
+<div id="app" class="app">
+
+  <!-- ══ ΜΠΑΡΑ ΚΟΡΥΦΗΣ ══════════════════════════════════════════ -->
+  <header class="topbar">
+    <div class="topbar__title">
+      <span class="topbar__station" id="topbar-station">Σταθμός 1</span>
+      <span class="topbar__name" id="topbar-name">Εξάτμιση</span>
+    </div>
+
+    <ol class="steps" id="steps" aria-label="Πρόοδος σταθμού"></ol>
+
+    <div class="topbar__tools">
+      <button type="button" class="icon-btn" id="btn-sound" aria-pressed="true"
+              title="Αφήγηση κειμένων (ήχος)">
+        <span aria-hidden="true">🔊</span><span class="sr-only">Αφήγηση κειμένων</span>
+      </button>
+      <button type="button" class="icon-btn" id="btn-restart" title="Από την αρχή">
+        <span aria-hidden="true">↺</span><span class="sr-only">Ξεκίνα από την αρχή</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ══ ΣΚΗΝΗ ══════════════════════════════════════════════════ -->
+  <main class="stage" id="stage">
+
+    <!-- ── Οθόνη έναρξης ──────────────────────────────────────── -->
+    <section class="screen screen--start" id="screen-start" aria-labelledby="start-title">
+      <div class="start__card">
+        <h1 class="start__headline" id="start-title">Ο ΘΗΣΑΥΡΟΣ ΤΟΥ ΝΕΡΟΥ</h1>
+        <p class="start__text" id="start-text"></p>
+        <button type="button" class="btn btn--huge" id="btn-start">Σαλπάρουμε!</button>
+        <button type="button" class="btn btn--ghost" id="btn-resume" hidden>
+          Συνέχεια από εκεί που μείναμε
+        </button>
+        <p class="start__hint">Για δασκάλους &amp; γονείς: η εμπειρία διαρκεί περίπου 5 λεπτά και
+          χρειάζεται λίγο χώρο για να σηκωθούν τα παιδιά όρθια.</p>
+      </div>
+    </section>
+
+    <!-- ── Οθόνη βίντεο + overlays ────────────────────────────── -->
+    <section class="screen screen--video" id="screen-video" hidden aria-label="Βίντεο">
+      <div class="videostage" id="videostage">
+        <video class="videostage__video" id="video" playsinline preload="auto"></video>
+
+        <!-- Κινούμενη σκηνή: παίζει όσο δεν υπάρχει γυρισμένο βίντεο -->
+        <div class="cartoon-host" id="cartoon-host" hidden></div>
+
+        <div class="videobar">
+          <div class="videobar__progress"><span id="video-progress"></span></div>
+          <div class="videobar__buttons">
+            <button type="button" class="btn btn--small" id="btn-replay">↺ Ξανά</button>
+            <button type="button" class="btn btn--small btn--ghost" id="btn-skip">Παράλειψη ⏭</button>
+          </div>
+        </div>
+
+        <!-- Overlay: QUIZ -->
+        <div class="overlay" id="overlay-quiz" hidden role="dialog" aria-labelledby="quiz-question">
+          <div class="overlay__inner">
+            <h2 class="overlay__title" id="quiz-question"></h2>
+            <p class="overlay__helper" id="quiz-helper"></p>
+            <div class="options" id="quiz-options"></div>
+            <div class="feedback" id="quiz-feedback" hidden aria-live="polite">
+              <p class="feedback__text" id="quiz-feedback-text"></p>
+              <button type="button" class="btn btn--big" id="btn-quiz-continue">Συνέχεια</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overlay: ΣΩΜΑΤΙΚΟ ΠΑΙΧΝΙΔΙ -->
+        <div class="overlay overlay--quest" id="overlay-quest" hidden role="dialog"
+             aria-labelledby="quest-title">
+          <div class="overlay__inner">
+            <h2 class="overlay__title" id="quest-title"></h2>
+            <div class="quest">
+              <div class="quest__anim" aria-hidden="true">
+                <svg viewBox="0 0 120 200" class="quest__svg">
+                  <g class="quest__sun">
+                    <circle cx="94" cy="26" r="15" fill="#ffb703"/>
+                    <g stroke="#ffb703" stroke-width="4" stroke-linecap="round">
+                      <line x1="94" y1="2" x2="94" y2="-4"/>
+                      <line x1="118" y1="26" x2="112" y2="26"/>
+                      <line x1="70" y1="26" x2="76" y2="26"/>
+                    </g>
+                  </g>
+                  <g class="quest__wisps" stroke="#8ecae6" stroke-width="7"
+                     stroke-linecap="round" fill="none">
+                    <path class="wisp wisp--1" d="M 30 150 C 18 128 42 116 30 96"/>
+                    <path class="wisp wisp--2" d="M 60 150 C 48 124 72 112 60 86"/>
+                    <path class="wisp wisp--3" d="M 90 150 C 78 130 102 118 90 100"/>
+                  </g>
+                  <g class="quest__sea">
+                    <path d="M 0 158 Q 30 146 60 158 T 120 158 L 120 200 L 0 200 Z" fill="#2a9dd6"/>
+                    <path d="M 0 172 Q 30 162 60 172 T 120 172 L 120 200 L 0 200 Z" fill="#1c7fb5"/>
+                  </g>
+                </svg>
+              </div>
+              <ol class="quest__steps" id="quest-steps"></ol>
+            </div>
+
+            <div class="timer" id="timer">
+              <svg class="timer__ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="timer__track" cx="60" cy="60" r="52"/>
+                <circle class="timer__fill" id="timer-fill" cx="60" cy="60" r="52"/>
+              </svg>
+              <span class="timer__count" id="timer-count" aria-live="off">25</span>
+              <span class="sr-only" id="timer-sr" aria-live="polite"></span>
+            </div>
+
+            <button type="button" class="btn btn--huge" id="btn-quest-done">Το κάναμε!</button>
+            <p class="overlay__hint" id="quest-hint"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Οθόνη ανταμοιβής / χάρτη ───────────────────────────── -->
+    <section class="screen screen--reward" id="screen-reward" hidden aria-labelledby="reward-title">
+      <h2 class="reward__title" id="reward-title"></h2>
+
+      <div class="reward__grid">
+        <div class="mapholder" id="mapholder" aria-label="Ο χάρτης του θησαυρού"></div>
+
+        <aside class="reward__side">
+          <figure class="piececard" id="piececard">
+            <img id="piece-image" alt="" width="340" height="200">
+            <figcaption id="piece-label"></figcaption>
+          </figure>
+          <figure class="itemcard" id="itemcard">
+            <img id="item-image" alt="" width="120" height="150">
+            <figcaption id="item-label"></figcaption>
+          </figure>
+        </aside>
+      </div>
+
+      <button type="button" class="btn btn--huge" id="btn-reward-continue">Συνεχίζουμε!</button>
+    </section>
+
+    <!-- ── Οθόνη μετάβασης ────────────────────────────────────── -->
+    <section class="screen screen--transition" id="screen-transition" hidden
+             aria-labelledby="transition-title">
+      <div class="transition__card">
+        <p class="transition__eyebrow">Τέλος Σταθμού 1</p>
+        <h2 class="transition__title" id="transition-title">Συνέχεια στον Σταθμό 2</h2>
+        <p class="transition__text" id="transition-text"></p>
+        <div class="transition__buttons">
+          <button type="button" class="btn btn--big" id="btn-next-station">Επόμενος σταθμός</button>
+          <button type="button" class="btn btn--ghost" id="btn-replay-station">Ξανά ο Σταθμός 1</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ══ ΤΣΑΝΤΑ / INVENTORY ═════════════════════════════════════ -->
+  <footer class="bag" id="bag">
+    <span class="bag__label">Η τσάντα μας:</span>
+    <ul class="bag__items" id="bag-items" aria-live="polite"></ul>
+  </footer>
+
+  <p class="sr-only" id="live-region" aria-live="polite"></p>
+</div>
+
+
+
+
+<script>
+// ── Ενσωματωμένα δεδομένα: αντικαθιστούν τα αρχεία που θα ζητούσε το fetch ──
+const EMBEDDED = {"data/stations.json":"{\n  \"project\": \"Ο Θησαυρός του Νερού\",\n  \"stations\": [\n    {\n      \"station\": 1,\n      \"title\": \"Εξάτμιση\",\n      \"mapPieceId\": \"piece-1\",\n      \"data\": \"data/station1.json\",\n      \"available\": true\n    },\n    {\n      \"station\": 2,\n      \"title\": \"Συμπύκνωση\",\n      \"mapPieceId\": \"piece-2\",\n      \"data\": \"data/station2.json\",\n      \"available\": false\n    },\n    {\n      \"station\": 3,\n      \"title\": \"Κατακρήμνιση\",\n      \"mapPieceId\": \"piece-3\",\n      \"data\": \"data/station3.json\",\n      \"available\": false\n    },\n    {\n      \"station\": 4,\n      \"title\": \"Συλλογή\",\n      \"mapPieceId\": \"piece-4\",\n      \"data\": \"data/station4.json\",\n      \"available\": false\n    }\n  ]\n}\n","data/station1.json":"{\n  \"station\": 1,\n  \"title\": \"Εξάτμιση\",\n  \"subtitle\": \"Ο ήλιος, η θάλασσα κι ο αόρατος ατμός\",\n  \"intro\": {\n    \"headline\": \"Ο ΘΗΣΑΥΡΟΣ ΤΟΥ ΝΕΡΟΥ\",\n    \"text\": \"Σταθμός 1 — Εξάτμιση. Ανεβείτε στο καράβι με τον Καπετάν Μπαρμπα-Νικόλα και τον Πιρόγο!\",\n    \"startLabel\": \"Σαλπάρουμε!\"\n  },\n  \"videoClips\": [\n    {\n      \"src\": \"assets/video/scene1-2.mp4\",\n      \"label\": \"Σκηνή 1–2\",\n      \"subtitle\": \"Άφιξη στο σημείο & η ερώτηση προς τα παιδιά\",\n      \"palette\": \"sun\",\n      \"beats\": [\n        { \"speaker\": \"pirogos\", \"gesture\": \"wipe\",\n          \"text\": \"Καπετάνιε, καίγομαι! Αυτός ο ήλιος σήμερα είναι τρελός!\" },\n        { \"speaker\": \"nikolas\", \"gesture\": \"laugh\",\n          \"text\": \"Καλά κάνει που καίει, Πιρόγο. Χωρίς αυτόν τον ήλιο, δεν θα βρίσκαμε ποτέ τον θησαυρό μας.\" },\n        { \"speaker\": \"pirogos\", \"gesture\": \"shrug\",\n          \"text\": \"Τι λες τώρα; Ο ήλιος μάς βοηθάει να βρούμε θησαυρό; Μόνο να με ψήσει ξέρει!\" },\n        { \"speaker\": \"nikolas\", \"gesture\": \"point\", \"fx\": \"map\",\n          \"text\": \"Έλα εδώ, κοίτα τον χάρτη. Βλέπεις αυτό το κομμάτι που είναι θολό;\" },\n        { \"speaker\": \"nikolas\", \"gesture\": \"point\",\n          \"text\": \"Για να ξεκλειδώσουμε τον πρώτο σταθμό, πρέπει να καταλάβουμε τι κάνει η θάλασσα κάτω από αυτόν τον ήλιο.\" },\n        { \"speaker\": \"pirogos\", \"gesture\": \"shrug\",\n          \"text\": \"Παιδιά, εσείς ξέρετε; Τι νομίζετε ότι συμβαίνει στο νερό της θάλασσας όταν ο ήλιος καίει τόσο δυνατά;\" }\n      ]\n    },\n    {\n      \"src\": \"assets/video/scene3.mp4\",\n      \"label\": \"Σκηνή 3\",\n      \"subtitle\": \"Η αποκάλυψη — η λέξη «Εξάτμιση»\",\n      \"palette\": \"sea\",\n      \"beats\": [\n        { \"speaker\": \"nikolas\", \"gesture\": \"up\", \"fx\": \"steam\",\n          \"text\": \"Ακριβώς αυτό! Ο ήλιος ζεσταίνει το νερό της θάλασσας τόσο πολύ, που ένα κομμάτι του... πετάει!\" },\n        { \"speaker\": \"nikolas\", \"gesture\": \"up\", \"fx\": \"steam\",\n          \"text\": \"Γίνεται σαν αόρατος ατμός και ανεβαίνει ψηλά στον ουρανό.\" },\n        { \"speaker\": \"pirogos\", \"gesture\": \"up\", \"fx\": \"steam\",\n          \"text\": \"Ανεβαίνει σαν... αόρατο πνεύμα του νερού! Αυτό λέγεται... πώς το λένε καπετάνιε;\" },\n        { \"speaker\": \"nikolas\", \"gesture\": \"point\", \"fx\": \"steam\",\n          \"text\": \"Εξάτμιση, Πιρόγο! Έτσι λέγεται. Το νερό εξατμίζεται — φεύγει από τη θάλασσα και πάει ψηλά, αόρατο, μέσα στον αέρα.\" }\n      ]\n    },\n    {\n      \"src\": \"assets/video/scene4-5.mp4\",\n      \"label\": \"Σκηνή 4–5\",\n      \"subtitle\": \"Ανταμοιβή & ξεκλείδωμα χάρτη\",\n      \"palette\": \"gold\",\n      \"beats\": [\n        { \"speaker\": \"pirogos\", \"gesture\": \"clap\",\n          \"text\": \"Μπράβο! Το νιώσατε σαν αληθινές σταγόνες!\" },\n        { \"speaker\": \"nikolas\", \"gesture\": \"point\", \"fx\": \"map\",\n          \"text\": \"Και να που ξεκλειδώσατε το πρώτο κομμάτι του χάρτη μας! Δείτε — ο ήλιος, η θάλασσα, κι ο αόρατος ατμός που ανεβαίνει!\" },\n        { \"speaker\": \"pirogos\", \"gesture\": \"up\", \"fx\": \"map\",\n          \"text\": \"Και κοιτάξτε εδώ, βρήκαμε κι αυτό! Ένα γυάλινο μπουκαλάκι με ατμό — στοιχείο για το επόμενο νησί μας!\" },\n        { \"speaker\": \"nikolas\", \"gesture\": \"up\", \"fx\": \"steam\",\n          \"text\": \"Πάμε παιδιά, το ταξίδι συνεχίζεται! Ο ατμός μας πάει τώρα ψηλά στον ουρανό... τι νομίζετε ότι θα συμβεί εκεί;\" }\n      ]\n    }\n  ],\n  \"quiz\": {\n    \"question\": \"Τι νομίζετε ότι συμβαίνει στο νερό της θάλασσας με τον ήλιο;\",\n    \"helper\": \"Διαλέξτε μαζί μια απάντηση. Δεν πειράζει αν κάνουμε λάθος!\",\n    \"options\": [\n      {\n        \"text\": \"Εξαφανίζεται για πάντα\",\n        \"icon\": \"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiByb2xlPSJpbWciCiAgICAgYXJpYS1sYWJlbD0izqTOvyDOvc61z4HPjCDOtc6+zrHPhs6xzr3Or862zrXPhM6xzrkgzrPOuc6xIM+AzqzOvc+EzrEiPgogIDx0aXRsZT7Olc6+zrHPhs6xzr3Or862zrXPhM6xzrk8L3RpdGxlPgogIDxwYXRoIGQ9Ik0gMCA4NCBRIDIwIDc0IDQwIDg0IFQgODAgODQgVCAxMjAgODQgTCAxMjAgMTIwIEwgMCAxMjAgWiIgZmlsbD0iIzJhOWRkNiIvPgogIDxnIG9wYWNpdHk9IjAuODUiPgogICAgPHBhdGggZD0iTSA0NiA2NiBDIDQ2IDUwIDYwIDQyIDYwIDI4IEMgNjAgNDIgNzQgNTAgNzQgNjYgYSAxNCAxNCAwIDAgMSAtMjggMCB6IiBmaWxsPSIjOGVjYWU2Ii8+CiAgPC9nPgogIDxnIHN0cm9rZT0iI2MxMTIxZiIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KICAgIDxsaW5lIHgxPSIyNiIgeTE9IjI2IiB4Mj0iOTQiIHkyPSI5NCIvPgogICAgPGxpbmUgeDE9Ijk0IiB5MT0iMjYiIHgyPSIyNiIgeTI9Ijk0Ii8+CiAgPC9nPgo8L3N2Zz4K\",\n        \"correct\": false,\n        \"feedback\": \"Όχι ακριβώς, ας δούμε τι λέει ο καπετάνιος!\"\n      },\n      {\n        \"text\": \"Πετάει ψηλά σαν αόρατος ατμός\",\n        \"icon\": \"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiByb2xlPSJpbWciCiAgICAgYXJpYS1sYWJlbD0izqTOvyDOvc61z4HPjCDOsc69zrXOss6xzq/Ovc61zrkgz4POsc69IM6xz4TOvM+Mz4IiPgogIDx0aXRsZT7Okc+EzrzPjM+CIM+Azr/PhSDOsc69zrXOss6xzq/Ovc61zrk8L3RpdGxlPgogIDxjaXJjbGUgY3g9Ijk2IiBjeT0iMjQiIHI9IjE1IiBmaWxsPSIjZmZiNzAzIi8+CiAgPHBhdGggZD0iTSAwIDg0IFEgMjAgNzQgNDAgODQgVCA4MCA4NCBUIDEyMCA4NCBMIDEyMCAxMjAgTCAwIDEyMCBaIiBmaWxsPSIjMmE5ZGQ2Ii8+CiAgPGcgc3Ryb2tlPSIjOGVjYWU2IiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSI+CiAgICA8cGF0aCBkPSJNIDMwIDgwIEMgMTYgNTYgNDQgNDQgMzAgMjAiLz4KICAgIDxwYXRoIGQ9Ik0gNjIgODAgQyA0OCA1MiA3NiA0MCA2MiAxNCIvPgogIDwvZz4KICA8ZyBmaWxsPSIjOGVjYWU2Ij4KICAgIDxjaXJjbGUgY3g9Ijg2IiBjeT0iNjAiIHI9IjYiLz4KICAgIDxjaXJjbGUgY3g9Ijk4IiBjeT0iNzgiIHI9IjUiLz4KICA8L2c+Cjwvc3ZnPgo=\",\n        \"correct\": true,\n        \"feedback\": \"Μπράβο! Ακριβώς αυτό — το νερό ανεβαίνει ψηλά σαν αόρατος ατμός!\"\n      },\n      {\n        \"text\": \"Παγώνει\",\n        \"icon\": \"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiByb2xlPSJpbWciCiAgICAgYXJpYS1sYWJlbD0izqTOvyDOvc61z4HPjCDPgM6xzrPPjs69zrXOuSI+CiAgPHRpdGxlPs6gzrHOs8+Ozr3Otc65PC90aXRsZT4KICA8cGF0aCBkPSJNIDAgODQgUSAyMCA3NCA0MCA4NCBUIDgwIDg0IFQgMTIwIDg0IEwgMTIwIDEyMCBMIDAgMTIwIFoiIGZpbGw9IiMyYTlkZDYiLz4KICA8ZyBzdHJva2U9IiM0Y2M5ZjAiIHN0cm9rZS13aWR0aD0iOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KICAgIDxsaW5lIHgxPSI2MCIgeTE9IjE0IiB4Mj0iNjAiIHkyPSI4MiIvPgogICAgPGxpbmUgeDE9IjMwIiB5MT0iMzEiIHgyPSI5MCIgeTI9IjY1Ii8+CiAgICA8bGluZSB4MT0iOTAiIHkxPSIzMSIgeDI9IjMwIiB5Mj0iNjUiLz4KICA8L2c+CiAgPGcgc3Ryb2tlPSIjNGNjOWYwIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNIDYwIDI0IEwgNTAgMzQgTSA2MCAyNCBMIDcwIDM0Ii8+CiAgICA8cGF0aCBkPSJNIDYwIDcyIEwgNTAgNjIgTSA2MCA3MiBMIDcwIDYyIi8+CiAgPC9nPgogIDxyZWN0IHg9IjE2IiB5PSI5MiIgd2lkdGg9Ijg4IiBoZWlnaHQ9IjE2IiByeD0iOCIgZmlsbD0iI2E4ZTdmZiIvPgo8L3N2Zz4K\",\n        \"correct\": false,\n        \"feedback\": \"Χμμ, με τόσο ήλιο δύσκολα παγώνει! Ας δούμε τι λέει ο καπετάνιος!\"\n      }\n    ],\n    \"continueLabel\": \"Να δούμε τι λέει ο καπετάνιος!\"\n  },\n  \"bodyQuest\": {\n    \"title\": \"Γίνετε σταγόνες νερού!\",\n    \"instruction\": \"Δείξτε με το σώμα σας πώς το νερό ανεβαίνει στον ουρανό!\",\n    \"steps\": [\n      \"Σηκωθείτε όλοι όρθιοι.\",\n      \"Είστε σταγόνες μέσα στη θάλασσα και ο ήλιος σας ζεσταίνει...\",\n      \"Ανεβαίνετε ψηλά, ελαφριά, ελαφριά, σαν ατμός!\"\n    ],\n    \"durationSeconds\": 25,\n    \"doneLabel\": \"Το κάναμε!\",\n    \"adultHint\": \"Ο δάσκαλος ή ο γονιός πατάει το κουμπί όταν τελειώσετε.\"\n  },\n  \"reward\": {\n    \"title\": \"Ξεκλειδώσατε τον Σταθμό 1!\",\n    \"mapPieceId\": \"piece-1\",\n    \"mapPieceImage\": \"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNDAgMjAwIiByb2xlPSJpbWciCiAgICAgYXJpYS1sYWJlbD0izprOv868zrzOrM+Ezrkgz4fOrM+Bz4TOtzogzr8gzq7Ou865zr/PgiwgzrcgzrjOrM67zrHPg8+DzrEgzrrOsc65IM6/IM6xz4TOvM+Mz4Igz4DOv8+FIM6xzr3Otc6yzrHOr869zrXOuSI+CiAgPHRpdGxlPs6azr/OvM68zqzPhM65IM+HzqzPgc+Ezrcg4oCUIM6Vzr7OrM+EzrzOuc+Dzrc8L3RpdGxlPgogIDxkZWZzPgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJzdW5HbG93UGllY2UiIGN4PSI1MCUiIGN5PSI1MCUiIHI9IjUwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNmZmUwNjYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjZmZiNzAzIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogIDwvZGVmcz4KCiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjM0MCIgaGVpZ2h0PSIyMDAiIHJ4PSIxOCIgZmlsbD0iI2JmZTNmNSIvPgogIDxjaXJjbGUgY3g9IjI3OCIgY3k9IjU4IiByPSIzMiIgZmlsbD0idXJsKCNzdW5HbG93UGllY2UpIi8+CiAgPGcgc3Ryb2tlPSIjZmZiNzAzIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8bGluZSB4MT0iMjc4IiB5MT0iMTIiIHgyPSIyNzgiIHkyPSIyNiIvPgogICAgPGxpbmUgeDE9IjMyNCIgeTE9IjU4IiB4Mj0iMzEwIiB5Mj0iNTgiLz4KICAgIDxsaW5lIHgxPSIzMTEiIHkxPSIyNSIgeDI9IjMwMSIgeTI9IjM1Ii8+CiAgICA8bGluZSB4MT0iMzExIiB5MT0iOTEiIHgyPSIzMDEiIHkyPSI4MSIvPgogICAgPGxpbmUgeDE9IjI0NSIgeTE9IjI1IiB4Mj0iMjU1IiB5Mj0iMzUiLz4KICA8L2c+CiAgPHBhdGggZD0iTSAwIDEzMCBRIDYwIDExMCAxMjAgMTMwIFQgMjQwIDEzMCBUIDM0MCAxMzAgTCAzNDAgMjAwIEwgMCAyMDAgWiIgZmlsbD0iIzJhOWRkNiIvPgogIDxwYXRoIGQ9Ik0gMCAxNTUgUSA2MCAxMzggMTIwIDE1NSBUIDI0MCAxNTUgVCAzNDAgMTU1IEwgMzQwIDIwMCBMIDAgMjAwIFoiIGZpbGw9IiMxYzdmYjUiLz4KICA8ZyBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjg1IiBmaWxsPSJub25lIj4KICAgIDxwYXRoIGQ9Ik0gNzAgMTI1IEMgNTYgMTAwIDg0IDg4IDcwIDYyIi8+CiAgICA8cGF0aCBkPSJNIDEzNSAxMjUgQyAxMjEgOTYgMTQ5IDg0IDEzNSA1NCIvPgogICAgPHBhdGggZD0iTSAyMDAgMTI1IEMgMTg2IDEwMiAyMTQgOTAgMjAwIDY4Ii8+CiAgPC9nPgogIDx0ZXh0IHg9IjE3MCIgeT0iMTg4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iVmVyZGFuYSwgc2Fucy1zZXJpZiIKICAgICAgICBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGIzOTU0Ij7Olc6ezpHOpM6czpnOo86XPC90ZXh0Pgo8L3N2Zz4K\",\n    \"mapPieceLabel\": \"Ο ήλιος, η θάλασσα κι ο ατμός που ανεβαίνει\",\n    \"inventoryItem\": \"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMjAwIiByb2xlPSJpbWciCiAgICAgYXJpYS1sYWJlbD0izpPPhc6szrvOuc69zr8gzrzPgM6/z4XOus6xzrvOrM66zrkgzrzOtSDOsc+EzrzPjCI+CiAgPHRpdGxlPs6cz4DOv8+FzrrOsc67zqzOus65IM68zrUgzrHPhM68z4w8L3RpdGxlPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJnbGFzcyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjAiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjYThkZmYwIiBzdG9wLW9wYWNpdHk9IjAuOSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iI2U4ZmJmZiIgc3RvcC1vcGFjaXR5PSIwLjgiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjN2NjN2UwIiBzdG9wLW9wYWNpdHk9IjAuOSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CgogIDwhLS0gz4bOtc67zrvPjM+CIC0tPgogIDxyZWN0IHg9IjYyIiB5PSIxMCIgd2lkdGg9IjM2IiBoZWlnaHQ9IjI2IiByeD0iNyIgZmlsbD0iI2MwOGI0YSIvPgogIDxyZWN0IHg9IjY2IiB5PSIzMCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjE0IiByeD0iNCIgZmlsbD0iI2E5NzYyZiIvPgoKICA8IS0tIM+Dz47OvM6xIM68z4DOv8+FzrrOsc67zrnOv8+NIC0tPgogIDxwYXRoIGQ9Ik0gNjggNDQgTCA2OCA3NCBDIDY4IDgyIDQwIDEwMCA0MCAxMjYgTCA0MCAxNzAgQyA0MCAxODIgNTAgMTkwIDYyIDE5MAogICAgICAgICAgIEwgOTggMTkwIEMgMTEwIDE5MCAxMjAgMTgyIDEyMCAxNzAgTCAxMjAgMTI2IEMgMTIwIDEwMCA5MiA4MiA5MiA3NCBMIDkyIDQ0IFoiCiAgICAgICAgZmlsbD0idXJsKCNnbGFzcykiIHN0cm9rZT0iIzRhOWVjNCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CgogIDwhLS0gzrHPhM68z4zPgiDOvM6tz4POsSDPg8+Ezr8gzrzPgM6/z4XOus6szrvOuSAtLT4KICA8ZyBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIiBvcGFjaXR5PSIwLjk1Ij4KICAgIDxwYXRoIGQ9Ik0gNjYgMTcyIEMgNTQgMTUyIDc4IDE0MiA2NiAxMjIiLz4KICAgIDxwYXRoIGQ9Ik0gOTQgMTc2IEMgODIgMTUyIDEwNiAxNDIgOTQgMTE4Ii8+CiAgPC9nPgogIDxnIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuODUiPgogICAgPGNpcmNsZSBjeD0iNTgiIGN5PSIxNTIiIHI9IjUiLz4KICAgIDxjaXJjbGUgY3g9IjEwNCIgY3k9IjE2MCIgcj0iNCIvPgogICAgPGNpcmNsZSBjeD0iODAiIGN5PSIxMzYiIHI9IjQiLz4KICA8L2c+CgogIDwhLS0gzrHOvc+EzrHPjc6zzrXOuc6xIM6zz4XOsc67zrnOv8+NIC0tPgogIDxwYXRoIGQ9Ik0gNTQgMTI4IEwgNTQgMTY4IiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjciLz4KPC9zdmc+Cg==\",\n    \"inventoryItemLabel\": \"Μπουκαλάκι με ατμό\",\n    \"continueLabel\": \"Συνεχίζουμε το ταξίδι!\"\n  },\n  \"nextStation\": 2\n}\n","data/station2.json":"{\n  \"_ΠΡΟΣΟΧΗ\": \"ΣΚΑΡΙΦΗΜΑ — όχι τελικό σενάριο. Υπάρχει για να αποδείξει ότι ένας νέος σταθμός μπαίνει με ΜΟΝΟ αλλαγή JSON, χωρίς γραμμή κώδικα. Οι διάλογοι είναι πρόχειροι και θα αντικατασταθούν από το κανονικό σενάριο.\",\n  \"station\": 2,\n  \"title\": \"Συμπύκνωση\",\n  \"subtitle\": \"Ο ατμός συναντά το κρύο και γίνεται σύννεφο\",\n  \"intro\": {\n    \"headline\": \"Ο ΘΗΣΑΥΡΟΣ ΤΟΥ ΝΕΡΟΥ\",\n    \"text\": \"Σταθμός 2 — Συμπύκνωση. (Σκαρίφημα για δοκιμή της μηχανής.)\",\n    \"startLabel\": \"Ανεβαίνουμε ψηλά!\"\n  },\n  \"videoClips\": [\n    {\n      \"src\": \"assets/video/station2-scene1-2.mp4\",\n      \"label\": \"Σκηνή 1–2\",\n      \"subtitle\": \"Ψηλά στα σύννεφα — η ερώτηση\",\n      \"palette\": \"sea\",\n      \"placeholderSeconds\": 18,\n      \"lines\": [\n        \"ΠΙΡΟΓΟΣ: Καπετάνιε, κρυώνω! Εδώ ψηλά έχει παγωνιά!\",\n        \"ΜΠΑΡΜΠΑ-ΝΙΚΟΛΑΣ: Κι ο ατμός μας; Τι λες να παθαίνει εδώ που κάνει κρύο;\",\n        \"ΠΙΡΟΓΟΣ: Παιδιά, τι νομίζετε ότι γίνεται ο ατμός όταν κρυώσει;\"\n      ]\n    },\n    {\n      \"src\": \"assets/video/station2-scene3.mp4\",\n      \"label\": \"Σκηνή 3\",\n      \"subtitle\": \"Η αποκάλυψη — η λέξη «Συμπύκνωση»\",\n      \"palette\": \"sea\",\n      \"placeholderSeconds\": 16,\n      \"lines\": [\n        \"ΜΠΑΡΜΠΑ-ΝΙΚΟΛΑΣ: Ο ατμός κρυώνει και ξαναγίνεται μικροσκοπικές σταγονίτσες.\",\n        \"ΜΠΑΡΜΠΑ-ΝΙΚΟΛΑΣ: Μαζεύονται εκατομμύρια μαζί και φτιάχνουν... σύννεφο!\",\n        \"ΠΙΡΟΓΟΣ: Συμπύκνωση! Το έμαθα, καπετάνιε!\"\n      ]\n    },\n    {\n      \"src\": \"assets/video/station2-scene4-5.mp4\",\n      \"label\": \"Σκηνή 4–5\",\n      \"subtitle\": \"Παιχνίδι & ανταμοιβή\",\n      \"palette\": \"gold\",\n      \"placeholderSeconds\": 16,\n      \"lines\": [\n        \"ΠΙΡΟΓΟΣ: Μπράβο! Γίνατε ένα τεράστιο σύννεφο!\",\n        \"ΜΠΑΡΜΠΑ-ΝΙΚΟΛΑΣ: Δεύτερο κομμάτι χάρτη, ξεκλείδωτο!\"\n      ]\n    }\n  ],\n  \"quiz\": {\n    \"question\": \"Τι γίνεται ο ατμός ψηλά, εκεί που κάνει κρύο;\",\n    \"helper\": \"Διαλέξτε μαζί μια απάντηση.\",\n    \"options\": [\n      { \"text\": \"Γίνεται σύννεφο από σταγονίτσες\", \"correct\": true,\n        \"feedback\": \"Μπράβο! Οι σταγονίτσες μαζεύονται και φτιάχνουν σύννεφο!\" },\n      { \"text\": \"Γίνεται πέτρα\", \"correct\": false,\n        \"feedback\": \"Χμμ, όχι πέτρα! Ας δούμε τι λέει ο καπετάνιος.\" },\n      { \"text\": \"Χάνεται στο διάστημα\", \"correct\": false,\n        \"feedback\": \"Όχι ακριβώς, ας δούμε τι λέει ο καπετάνιος!\" }\n    ],\n    \"continueLabel\": \"Να δούμε τι λέει ο καπετάνιος!\"\n  },\n  \"bodyQuest\": {\n    \"title\": \"Γίνετε σύννεφο!\",\n    \"instruction\": \"Μαζευτείτε όλοι κοντά-κοντά και γίνετε ένα μεγάλο σύννεφο!\",\n    \"steps\": [\n      \"Απλώστε τα χέρια σαν σταγονίτσες που πετάνε.\",\n      \"Πλησιάστε αργά ο ένας τον άλλον...\",\n      \"Κολλήστε μαζί — γίνατε σύννεφο!\"\n    ],\n    \"durationSeconds\": 25,\n    \"doneLabel\": \"Το κάναμε!\",\n    \"adultHint\": \"Ο δάσκαλος ή ο γονιός πατάει το κουμπί όταν τελειώσετε.\"\n  },\n  \"reward\": {\n    \"title\": \"Ξεκλειδώσατε τον Σταθμό 2!\",\n    \"mapPieceId\": \"piece-2\",\n    \"mapPieceImage\": \"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNDAgMjAwIiByb2xlPSJpbWciCiAgICAgYXJpYS1sYWJlbD0izprOv868zrzOrM+Ezrkgz4fOrM+Bz4TOtzogzr8gzq7Ou865zr/PgiwgzrcgzrjOrM67zrHPg8+DzrEgzrrOsc65IM6/IM6xz4TOvM+Mz4Igz4DOv8+FIM6xzr3Otc6yzrHOr869zrXOuSI+CiAgPHRpdGxlPs6azr/OvM68zqzPhM65IM+HzqzPgc+Ezrcg4oCUIM6Vzr7OrM+EzrzOuc+Dzrc8L3RpdGxlPgogIDxkZWZzPgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJzdW5HbG93UGllY2UiIGN4PSI1MCUiIGN5PSI1MCUiIHI9IjUwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNmZmUwNjYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjZmZiNzAzIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogIDwvZGVmcz4KCiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjM0MCIgaGVpZ2h0PSIyMDAiIHJ4PSIxOCIgZmlsbD0iI2JmZTNmNSIvPgogIDxjaXJjbGUgY3g9IjI3OCIgY3k9IjU4IiByPSIzMiIgZmlsbD0idXJsKCNzdW5HbG93UGllY2UpIi8+CiAgPGcgc3Ryb2tlPSIjZmZiNzAzIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8bGluZSB4MT0iMjc4IiB5MT0iMTIiIHgyPSIyNzgiIHkyPSIyNiIvPgogICAgPGxpbmUgeDE9IjMyNCIgeTE9IjU4IiB4Mj0iMzEwIiB5Mj0iNTgiLz4KICAgIDxsaW5lIHgxPSIzMTEiIHkxPSIyNSIgeDI9IjMwMSIgeTI9IjM1Ii8+CiAgICA8bGluZSB4MT0iMzExIiB5MT0iOTEiIHgyPSIzMDEiIHkyPSI4MSIvPgogICAgPGxpbmUgeDE9IjI0NSIgeTE9IjI1IiB4Mj0iMjU1IiB5Mj0iMzUiLz4KICA8L2c+CiAgPHBhdGggZD0iTSAwIDEzMCBRIDYwIDExMCAxMjAgMTMwIFQgMjQwIDEzMCBUIDM0MCAxMzAgTCAzNDAgMjAwIEwgMCAyMDAgWiIgZmlsbD0iIzJhOWRkNiIvPgogIDxwYXRoIGQ9Ik0gMCAxNTUgUSA2MCAxMzggMTIwIDE1NSBUIDI0MCAxNTUgVCAzNDAgMTU1IEwgMzQwIDIwMCBMIDAgMjAwIFoiIGZpbGw9IiMxYzdmYjUiLz4KICA8ZyBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjg1IiBmaWxsPSJub25lIj4KICAgIDxwYXRoIGQ9Ik0gNzAgMTI1IEMgNTYgMTAwIDg0IDg4IDcwIDYyIi8+CiAgICA8cGF0aCBkPSJNIDEzNSAxMjUgQyAxMjEgOTYgMTQ5IDg0IDEzNSA1NCIvPgogICAgPHBhdGggZD0iTSAyMDAgMTI1IEMgMTg2IDEwMiAyMTQgOTAgMjAwIDY4Ii8+CiAgPC9nPgogIDx0ZXh0IHg9IjE3MCIgeT0iMTg4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iVmVyZGFuYSwgc2Fucy1zZXJpZiIKICAgICAgICBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGIzOTU0Ij7Olc6ezpHOpM6czpnOo86XPC90ZXh0Pgo8L3N2Zz4K\",\n    \"mapPieceLabel\": \"ΠΡΟΣΩΡΙΝΗ ΕΙΚΟΝΑ — θα γίνει το κομμάτι «Συμπύκνωση»\",\n    \"inventoryItem\": \"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMjAwIiByb2xlPSJpbWciCiAgICAgYXJpYS1sYWJlbD0izpPPhc6szrvOuc69zr8gzrzPgM6/z4XOus6xzrvOrM66zrkgzrzOtSDOsc+EzrzPjCI+CiAgPHRpdGxlPs6cz4DOv8+FzrrOsc67zqzOus65IM68zrUgzrHPhM68z4w8L3RpdGxlPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJnbGFzcyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjAiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjYThkZmYwIiBzdG9wLW9wYWNpdHk9IjAuOSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iI2U4ZmJmZiIgc3RvcC1vcGFjaXR5PSIwLjgiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjN2NjN2UwIiBzdG9wLW9wYWNpdHk9IjAuOSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CgogIDwhLS0gz4bOtc67zrvPjM+CIC0tPgogIDxyZWN0IHg9IjYyIiB5PSIxMCIgd2lkdGg9IjM2IiBoZWlnaHQ9IjI2IiByeD0iNyIgZmlsbD0iI2MwOGI0YSIvPgogIDxyZWN0IHg9IjY2IiB5PSIzMCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjE0IiByeD0iNCIgZmlsbD0iI2E5NzYyZiIvPgoKICA8IS0tIM+Dz47OvM6xIM68z4DOv8+FzrrOsc67zrnOv8+NIC0tPgogIDxwYXRoIGQ9Ik0gNjggNDQgTCA2OCA3NCBDIDY4IDgyIDQwIDEwMCA0MCAxMjYgTCA0MCAxNzAgQyA0MCAxODIgNTAgMTkwIDYyIDE5MAogICAgICAgICAgIEwgOTggMTkwIEMgMTEwIDE5MCAxMjAgMTgyIDEyMCAxNzAgTCAxMjAgMTI2IEMgMTIwIDEwMCA5MiA4MiA5MiA3NCBMIDkyIDQ0IFoiCiAgICAgICAgZmlsbD0idXJsKCNnbGFzcykiIHN0cm9rZT0iIzRhOWVjNCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CgogIDwhLS0gzrHPhM68z4zPgiDOvM6tz4POsSDPg8+Ezr8gzrzPgM6/z4XOus6szrvOuSAtLT4KICA8ZyBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIiBvcGFjaXR5PSIwLjk1Ij4KICAgIDxwYXRoIGQ9Ik0gNjYgMTcyIEMgNTQgMTUyIDc4IDE0MiA2NiAxMjIiLz4KICAgIDxwYXRoIGQ9Ik0gOTQgMTc2IEMgODIgMTUyIDEwNiAxNDIgOTQgMTE4Ii8+CiAgPC9nPgogIDxnIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuODUiPgogICAgPGNpcmNsZSBjeD0iNTgiIGN5PSIxNTIiIHI9IjUiLz4KICAgIDxjaXJjbGUgY3g9IjEwNCIgY3k9IjE2MCIgcj0iNCIvPgogICAgPGNpcmNsZSBjeD0iODAiIGN5PSIxMzYiIHI9IjQiLz4KICA8L2c+CgogIDwhLS0gzrHOvc+EzrHPjc6zzrXOuc6xIM6zz4XOsc67zrnOv8+NIC0tPgogIDxwYXRoIGQ9Ik0gNTQgMTI4IEwgNTQgMTY4IiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjciLz4KPC9zdmc+Cg==\",\n    \"inventoryItemLabel\": \"ΠΡΟΣΩΡΙΝΟ ΑΝΤΙΚΕΙΜΕΝΟ\",\n    \"continueLabel\": \"Συνεχίζουμε!\"\n  },\n  \"nextStation\": 3\n}\n","assets/map/map.svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 500\" role=\"img\"\n     aria-label=\"Ο χάρτης του κύκλου του νερού με τέσσερα κομμάτια\">\n  <title>Ο χάρτης του θησαυρού</title>\n\n  <defs>\n    <linearGradient id=\"parchment\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#f6e7c3\"/>\n      <stop offset=\"100%\" stop-color=\"#e6d0a3\"/>\n    </linearGradient>\n    <radialGradient id=\"sunGlow\" cx=\"50%\" cy=\"50%\" r=\"50%\">\n      <stop offset=\"0%\" stop-color=\"#ffe066\"/>\n      <stop offset=\"100%\" stop-color=\"#ffb703\"/>\n    </radialGradient>\n  </defs>\n\n  <!-- Παλιό περγαμηνό φόντο -->\n  <rect x=\"0\" y=\"0\" width=\"800\" height=\"500\" rx=\"24\" fill=\"url(#parchment)\"/>\n  <rect x=\"14\" y=\"14\" width=\"772\" height=\"472\" rx=\"18\" fill=\"none\"\n        stroke=\"#8a6b3b\" stroke-width=\"6\" stroke-dasharray=\"18 10\" opacity=\"0.7\"/>\n\n  <!-- Διαδρομή του νερού που ενώνει τα τέσσερα κομμάτια -->\n  <path d=\"M 210 330 C 210 210 210 150 300 130 L 520 130 C 610 150 610 210 610 330\"\n        fill=\"none\" stroke=\"#8a6b3b\" stroke-width=\"5\" stroke-linecap=\"round\"\n        stroke-dasharray=\"12 12\" opacity=\"0.55\"/>\n\n  <!-- ── ΚΟΜΜΑΤΙ 1 — ΕΞΑΤΜΙΣΗ ───────────────────────────────── -->\n  <g id=\"piece-1\" class=\"map-piece\" data-label=\"Εξάτμιση\">\n    <g class=\"piece-art\">\n      <rect x=\"40\" y=\"260\" width=\"340\" height=\"200\" rx=\"18\" fill=\"#bfe3f5\"/>\n      <circle cx=\"312\" cy=\"318\" r=\"32\" fill=\"url(#sunGlow)\"/>\n      <g stroke=\"#ffb703\" stroke-width=\"6\" stroke-linecap=\"round\">\n        <line x1=\"312\" y1=\"272\" x2=\"312\" y2=\"286\"/>\n        <line x1=\"358\" y1=\"318\" x2=\"344\" y2=\"318\"/>\n        <line x1=\"345\" y1=\"285\" x2=\"335\" y2=\"295\"/>\n        <line x1=\"345\" y1=\"351\" x2=\"335\" y2=\"341\"/>\n        <line x1=\"279\" y1=\"285\" x2=\"289\" y2=\"295\"/>\n      </g>\n      <path d=\"M 40 390 Q 100 370 160 390 T 280 390 T 380 390 L 380 460 L 40 460 Z\" fill=\"#2a9dd6\"/>\n      <path d=\"M 40 415 Q 100 398 160 415 T 280 415 T 380 415 L 380 460 L 40 460 Z\" fill=\"#1c7fb5\"/>\n      <g stroke=\"#ffffff\" stroke-width=\"7\" stroke-linecap=\"round\" opacity=\"0.85\" fill=\"none\">\n        <path d=\"M 110 385 C 96 360 124 348 110 322\"/>\n        <path d=\"M 175 385 C 161 356 189 344 175 314\"/>\n        <path d=\"M 240 385 C 226 362 254 350 240 328\"/>\n      </g>\n      <text x=\"210\" y=\"446\" class=\"piece-title\" text-anchor=\"middle\">ΕΞΑΤΜΙΣΗ</text>\n    </g>\n    <g class=\"piece-lock\">\n      <rect x=\"40\" y=\"260\" width=\"340\" height=\"200\" rx=\"18\" fill=\"#cbbd9b\"\n            stroke=\"#8a6b3b\" stroke-width=\"5\" stroke-dasharray=\"14 10\"/>\n      <text x=\"210\" y=\"380\" class=\"piece-question\" text-anchor=\"middle\">?</text>\n    </g>\n  </g>\n\n  <!-- ── ΚΟΜΜΑΤΙ 2 — ΣΥΜΠΥΚΝΩΣΗ ─────────────────────────────── -->\n  <g id=\"piece-2\" class=\"map-piece\" data-label=\"Συμπύκνωση\">\n    <g class=\"piece-art\">\n      <rect x=\"40\" y=\"40\" width=\"340\" height=\"200\" rx=\"18\" fill=\"#d9ecf7\"/>\n      <g fill=\"#ffffff\" stroke=\"#7fa8c0\" stroke-width=\"4\">\n        <ellipse cx=\"180\" cy=\"140\" rx=\"86\" ry=\"52\"/>\n        <ellipse cx=\"252\" cy=\"152\" rx=\"58\" ry=\"38\"/>\n      </g>\n      <text x=\"210\" y=\"226\" class=\"piece-title\" text-anchor=\"middle\">ΣΥΜΠΥΚΝΩΣΗ</text>\n    </g>\n    <g class=\"piece-lock\">\n      <rect x=\"40\" y=\"40\" width=\"340\" height=\"200\" rx=\"18\" fill=\"#cbbd9b\"\n            stroke=\"#8a6b3b\" stroke-width=\"5\" stroke-dasharray=\"14 10\"/>\n      <text x=\"210\" y=\"160\" class=\"piece-question\" text-anchor=\"middle\">?</text>\n    </g>\n  </g>\n\n  <!-- ── ΚΟΜΜΑΤΙ 3 — ΚΑΤΑΚΡΗΜΝΙΣΗ ───────────────────────────── -->\n  <g id=\"piece-3\" class=\"map-piece\" data-label=\"Κατακρήμνιση\">\n    <g class=\"piece-art\">\n      <rect x=\"420\" y=\"40\" width=\"340\" height=\"200\" rx=\"18\" fill=\"#cfe0ea\"/>\n      <g fill=\"#ffffff\" stroke=\"#7f93a0\" stroke-width=\"4\">\n        <ellipse cx=\"580\" cy=\"110\" rx=\"84\" ry=\"46\"/>\n        <ellipse cx=\"640\" cy=\"122\" rx=\"52\" ry=\"32\"/>\n      </g>\n      <g fill=\"#2a9dd6\">\n        <path d=\"M 528 160 q 10 18 0 26 q -12 -8 0 -26 z\"/>\n        <path d=\"M 574 168 q 10 18 0 26 q -12 -8 0 -26 z\"/>\n        <path d=\"M 620 160 q 10 18 0 26 q -12 -8 0 -26 z\"/>\n        <path d=\"M 666 168 q 10 18 0 26 q -12 -8 0 -26 z\"/>\n      </g>\n      <text x=\"590\" y=\"226\" class=\"piece-title\" text-anchor=\"middle\">ΚΑΤΑΚΡΗΜΝΙΣΗ</text>\n    </g>\n    <g class=\"piece-lock\">\n      <rect x=\"420\" y=\"40\" width=\"340\" height=\"200\" rx=\"18\" fill=\"#cbbd9b\"\n            stroke=\"#8a6b3b\" stroke-width=\"5\" stroke-dasharray=\"14 10\"/>\n      <text x=\"590\" y=\"160\" class=\"piece-question\" text-anchor=\"middle\">?</text>\n    </g>\n  </g>\n\n  <!-- ── ΚΟΜΜΑΤΙ 4 — ΣΥΛΛΟΓΗ ────────────────────────────────── -->\n  <g id=\"piece-4\" class=\"map-piece\" data-label=\"Συλλογή\">\n    <g class=\"piece-art\">\n      <rect x=\"420\" y=\"260\" width=\"340\" height=\"200\" rx=\"18\" fill=\"#d8ecc9\"/>\n      <path d=\"M 420 300 q 70 40 130 30 t 210 40 L 760 460 L 420 460 Z\" fill=\"#8bc34a\"/>\n      <path d=\"M 470 460 q 40 -80 100 -110 t 190 -40\" fill=\"none\" stroke=\"#2a9dd6\" stroke-width=\"20\"\n            stroke-linecap=\"round\"/>\n      <rect x=\"592\" y=\"356\" width=\"76\" height=\"60\" rx=\"8\" fill=\"#a9762f\"/>\n      <rect x=\"584\" y=\"344\" width=\"92\" height=\"18\" rx=\"6\" fill=\"#7a5320\"/>\n      <text x=\"590\" y=\"446\" class=\"piece-title\" text-anchor=\"middle\">ΣΥΛΛΟΓΗ</text>\n    </g>\n    <g class=\"piece-lock\">\n      <rect x=\"420\" y=\"260\" width=\"340\" height=\"200\" rx=\"18\" fill=\"#cbbd9b\"\n            stroke=\"#8a6b3b\" stroke-width=\"5\" stroke-dasharray=\"14 10\"/>\n      <text x=\"590\" y=\"380\" class=\"piece-question\" text-anchor=\"middle\">?</text>\n    </g>\n  </g>\n</svg>\n"};
+const realFetch = window.fetch.bind(window);
+window.fetch = (url, options) => {
+  const key = String(url).replace(/^\.?\//, '').split('?')[0];
+  if (key in EMBEDDED) {
+    return Promise.resolve(new Response(EMBEDDED[key], {
+      status: 200,
+      headers: { 'Content-Type': key.endsWith('.json') ? 'application/json' : 'image/svg+xml' },
+    }));
+  }
+  return realFetch(url, options);
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   ΚΙΝΟΥΜΕΝΕΣ ΣΚΗΝΕΣ — το «βίντεο» της εφαρμογής
+   -----------------------------------------------------------------
+   Παίζει κάθε σκηνή ως καρτούν: κατάστρωμα, θάλασσα με κύματα, ήλιος,
+   δύο πειρατές που μιλάνε, χειρονομούν και ανοιγοκλείνουν τα μάτια.
+   Οδηγείται από τα `beats` του JSON — μία ατάκα, ένας ομιλητής, μία
+   χειρονομία, ένα εφέ. Αντικαθίσταται από πραγματικό βίντεο μόλις
+   μπει αρχείο .mp4 στο assets/video/.
+   ═══════════════════════════════════════════════════════════════ */
+
+const CHARACTERS = {
+  nikolas: { name: 'ΜΠΑΡΜΠΑ-ΝΙΚΟΛΑΣ', side: 'left', voicePitch: 0.72, voiceRate: 0.86 },
+  pirogos: { name: 'ΠΙΡΟΓΟΣ', side: 'right', voicePitch: 1.32, voiceRate: 1.0 },
+};
+
+/* Ένας πειρατής: κεφάλι, μάτια, στόμα, δύο χέρια — όλα με δικά τους ids
+   ώστε να κινούνται ανεξάρτητα. `x` = θέση στη σκηνή, `flip` = κοιτάει αριστερά. */
+function pirate(id, x, flip) {
+  const isNikolas = id === 'nikolas';
+  const skin = isNikolas ? '#e8b98d' : '#f0c69b';
+  const coat = isNikolas ? '#8c2f39' : '#2f6d8c';
+  const sleeve = isNikolas ? '#722630' : '#255875';   // πιο σκούρο, για να ξεχωρίζει το χέρι
+  const shirt = isNikolas ? '#e8d9b0' : '#e8e2d0';
+  const brow = isNikolas ? '#cfcfcf' : '#5a4632';
+
+  // Ο Μπαρμπα-Νικόλας φοράει τρίκοχο με κρανίο· ο Πιρόγος κόκκινη μπαντάνα.
+  const hat = isNikolas
+    ? `<g class="ct-hat">
+         <path d="M -104 -452 q 26 -86 104 -86 q 78 0 104 86 z" fill="#2b2b33"/>
+         <path d="M -164 -440 q 164 -54 328 0 q -60 44 -164 44 q -104 0 -164 -44 z" fill="#3a3a45"/>
+         <path d="M -164 -440 q 164 30 328 0 q -164 40 -328 0 z" fill="#22222a"/>
+         <circle cx="0" cy="-486" r="17" fill="#e8c33a"/>
+         <path d="M -26 -486 h 52 M 0 -512 v 52" stroke="#2b2b33" stroke-width="8" stroke-linecap="round"/>
+       </g>`
+    : `<g class="ct-hat">
+         <path d="M -108 -430 q 20 -66 108 -66 q 88 0 108 66 q -108 34 -216 0 z" fill="#c8402f"/>
+         <path d="M 100 -434 q 46 4 62 44 q -38 -14 -66 -20 z" fill="#b3392a"/>
+         <g fill="#fff" opacity=".9">
+           <circle cx="-56" cy="-452" r="7"/><circle cx="4" cy="-470" r="7"/><circle cx="64" cy="-450" r="7"/>
+         </g>
+       </g>`;
+
+  const beard = isNikolas
+    ? `<path d="M -100 -344 q -26 140 100 172 q 126 -32 100 -172 q -44 48 -100 48 q -56 0 -100 -48 z"
+             fill="#dcdcdc"/>
+       <path d="M -56 -218 q 56 36 112 0 q -16 58 -56 58 q -40 0 -56 -58 z" fill="#c8c8c8"/>`
+    : '';
+
+  // Μουστάκι πάνω από το στόμα — μπαίνει μετά το γένι, πριν το στόμα.
+  const moustache = isNikolas
+    ? `<path d="M -66 -336 q 34 -20 66 -8 q 32 -12 66 8 q -30 30 -66 16 q -36 14 -66 -16 z" fill="#e6e6e6"/>`
+    : `<path d="M -40 -300 q 40 20 80 0 q -12 24 -40 24 q -28 0 -40 -24 z" fill="#4a3524" opacity=".85"/>`;
+
+  const mouthY = isNikolas ? -292 : -282;
+
+  return `
+  <g class="ct-char ct-char--${id}" id="ct-${id}"
+     transform="translate(${x} 902) scale(${flip ? -0.84 : 0.84} 0.84)">
+    <g class="ct-body">
+      <!-- σώμα -->
+      <path d="M -150 40 q 6 -196 60 -252 q 40 -30 90 -30 q 50 0 90 30 q 54 56 60 252 z" fill="${coat}"/>
+      <path d="M -36 -244 q 36 40 72 0 l 26 284 h -124 z" fill="${shirt}" opacity=".95"/>
+      <path d="M -150 4 h 300 l 4 36 h -308 z" fill="#3a2a1c"/>
+      <rect x="-34" y="-4" width="68" height="46" rx="8" fill="#e8c33a"/>
+
+      <!-- κεφάλι -->
+      <g class="ct-head">
+        <path d="M -16 -286 h 32 v 50 h -32 z" fill="${skin}"/>
+        <ellipse cx="0" cy="-372" rx="98" ry="106" fill="${skin}"/>
+        <ellipse cx="-96" cy="-362" rx="16" ry="21" fill="${skin}"/>
+        <ellipse cx="96" cy="-362" rx="16" ry="21" fill="${skin}"/>
+        <circle cx="99" cy="-344" r="13" fill="none" stroke="#e8c33a" stroke-width="6"/>
+
+        <g class="ct-eyes">
+          <ellipse cx="-38" cy="-392" rx="18" ry="20" fill="#fff"/>
+          <ellipse cx="38" cy="-392" rx="18" ry="20" fill="#fff"/>
+          <circle class="ct-pupil" cx="-34" cy="-390" r="9" fill="#22303a"/>
+          <circle class="ct-pupil" cx="42" cy="-390" r="9" fill="#22303a"/>
+        </g>
+        <g class="ct-brows" stroke="${brow}" stroke-width="10" stroke-linecap="round">
+          <line x1="-58" y1="-422" x2="-20" y2="-428"/>
+          <line x1="20" y1="-428" x2="58" y2="-422"/>
+        </g>
+        <path d="M 0 -380 q 16 24 -2 32" fill="none" stroke="#c98f61" stroke-width="8" stroke-linecap="round"/>
+
+        ${beard}
+        ${moustache}
+        <g class="ct-mouth-wrap">
+          <ellipse class="ct-mouth" cx="0" cy="${mouthY}" rx="27" ry="15" fill="#5c2020"/>
+          <path class="ct-tongue" d="M -15 ${mouthY + 5} q 15 15 30 0 z" fill="#b8555a"/>
+        </g>
+        ${hat}
+      </g>
+
+      <!-- χέρια: μπαίνουν τελευταία ώστε οι χειρονομίες να φαίνονται
+           μπροστά από το σώμα και το κεφάλι -->
+      <g class="ct-arm ct-arm--back">
+        <path d="M 100 -244 q 70 26 84 118 q 8 42 -24 50 q -30 8 -40 -32 q -14 -66 -42 -94 z" fill="${sleeve}"/>
+        <circle cx="158" cy="-62" r="28" fill="${skin}"/>
+      </g>
+      <g class="ct-arm ct-arm--front">
+        <path d="M -100 -244 q -70 26 -84 118 q -8 42 24 50 q 30 8 40 -32 q 14 -66 42 -94 z" fill="${sleeve}"/>
+        <circle cx="-158" cy="-62" r="28" fill="${skin}"/>
+      </g>
+    </g>
+  </g>`;
+}
+
+function sceneSvg() {
+  return `
+<svg class="ct-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="ct-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop class="ct-sky-top" offset="0%" stop-color="#7fd4f0"/>
+      <stop class="ct-sky-bottom" offset="100%" stop-color="#d8f2fb"/>
+    </linearGradient>
+    <radialGradient id="ct-sunfill" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff3b0"/><stop offset="70%" stop-color="#ffd24a"/>
+      <stop offset="100%" stop-color="#ffb703"/>
+    </radialGradient>
+    <linearGradient id="ct-deck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a9762f"/><stop offset="100%" stop-color="#7a5320"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="1600" height="640" fill="url(#ct-sky)"/>
+
+  <!-- ήλιος -->
+  <g class="ct-sun" transform="translate(1310 148)">
+    <g class="ct-sunrays">
+      ${Array.from({ length: 12 }, (_, i) =>
+        `<rect x="-7" y="-190" width="14" height="52" rx="7" fill="#ffd24a" opacity=".85"
+               transform="rotate(${i * 30})"/>`).join('')}
+    </g>
+    <circle class="ct-sundisc" r="92" fill="url(#ct-sunfill)"/>
+    <g class="ct-sunface">
+      <circle cx="-30" cy="-14" r="8" fill="#a5711a"/>
+      <circle cx="30" cy="-14" r="8" fill="#a5711a"/>
+      <path d="M -34 18 q 34 30 68 0" fill="none" stroke="#a5711a" stroke-width="8" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- σύννεφα -->
+  <g class="ct-clouds" fill="#ffffff" opacity=".9">
+    <g class="ct-cloud ct-cloud--1">
+      <ellipse cx="240" cy="150" rx="96" ry="46"/><ellipse cx="316" cy="164" rx="66" ry="34"/>
+      <ellipse cx="170" cy="166" rx="58" ry="30"/>
+    </g>
+    <g class="ct-cloud ct-cloud--2">
+      <ellipse cx="820" cy="96" rx="74" ry="34"/><ellipse cx="880" cy="108" rx="52" ry="26"/>
+    </g>
+  </g>
+
+  <!-- θάλασσα -->
+  <g class="ct-sea">
+    <rect x="0" y="470" width="1600" height="220" fill="#2a9dd6"/>
+    <g class="ct-wave ct-wave--back">
+      <path d="M 0 470 q 100 -26 200 0 t 200 0 t 200 0 t 200 0 t 200 0 t 200 0 t 200 0 t 200 0 t 200 0
+               V 700 H 0 Z" fill="#37abe0"/>
+    </g>
+    <g class="ct-wave ct-wave--mid">
+      <path d="M 0 512 q 120 -30 240 0 t 240 0 t 240 0 t 240 0 t 240 0 t 240 0 t 240 0
+               V 700 H 0 Z" fill="#1c7fb5"/>
+    </g>
+    <g class="ct-wave ct-wave--front">
+      <path d="M 0 566 q 140 -26 280 0 t 280 0 t 280 0 t 280 0 t 280 0 t 280 0
+               V 700 H 0 Z" fill="#13699a"/>
+    </g>
+    <g class="ct-sparkles" fill="#fff" opacity=".75">
+      <ellipse cx="300" cy="536" rx="26" ry="5"/><ellipse cx="700" cy="576" rx="34" ry="5"/>
+      <ellipse cx="1150" cy="546" rx="28" ry="5"/><ellipse cx="1420" cy="592" rx="24" ry="5"/>
+    </g>
+  </g>
+
+  <!-- ατμός που ανεβαίνει από τη θάλασσα -->
+  <g class="ct-steam" stroke="#ffffff" stroke-width="13" stroke-linecap="round" fill="none" opacity="0">
+    <path class="ct-wisp ct-wisp--1" d="M 250 560 C 210 480 300 440 258 356"/>
+    <path class="ct-wisp ct-wisp--2" d="M 690 580 C 650 496 740 456 698 366"/>
+    <path class="ct-wisp ct-wisp--3" d="M 1130 566 C 1090 486 1180 446 1138 358"/>
+    <path class="ct-wisp ct-wisp--4" d="M 1440 588 C 1400 508 1490 468 1448 380"/>
+  </g>
+
+  <!-- κατάστρωμα -->
+  <g class="ct-ship">
+    <path d="M 0 700 h 1600 v 200 H 0 Z" fill="url(#ct-deck)"/>
+    <g stroke="#5e3f18" stroke-width="4" opacity=".55">
+      <line x1="0" y1="742" x2="1600" y2="742"/><line x1="0" y1="800" x2="1600" y2="800"/>
+      <line x1="0" y1="858" x2="1600" y2="858"/>
+      <line x1="380" y1="700" x2="380" y2="900"/><line x1="900" y1="700" x2="900" y2="900"/>
+      <line x1="1320" y1="700" x2="1320" y2="900"/>
+    </g>
+    <rect x="0" y="686" width="1600" height="22" fill="#8a5a2b"/>
+    <!-- χαμηλή κουπαστή, πίσω από τους πειρατές -->
+    <g fill="#8a5a2b">
+      <rect x="60" y="648" width="18" height="52" rx="6"/><rect x="1522" y="648" width="18" height="52" rx="6"/>
+      <rect x="760" y="648" width="18" height="52" rx="6"/>
+      <rect x="40" y="636" width="1520" height="18" rx="9"/>
+    </g>
+  </g>
+
+  <!-- βαρέλι με τον χάρτη -->
+  <g class="ct-barrel" transform="translate(150 640)">
+    <path d="M -78 0 q -14 90 0 180 q 78 22 156 0 q 14 -90 0 -180 q -78 -22 -156 0 z" fill="#9c6b2f"/>
+    <g stroke="#5e3f18" stroke-width="9" fill="none">
+      <path d="M -80 46 q 80 20 160 0"/><path d="M -80 128 q 80 20 160 0"/>
+    </g>
+    <g class="ct-map">
+      <path d="M -92 -14 q 92 -34 184 0 q -92 30 -184 0 z" fill="#f4e3ba" stroke="#8a6b3b" stroke-width="4"/>
+      <g class="ct-map-mark" fill="#a3402a">
+        <path d="M 24 -22 l 18 18 M 42 -22 l -18 18" stroke="#a3402a" stroke-width="7" stroke-linecap="round"/>
+      </g>
+      <g class="ct-map-glow" opacity="0">
+        <path d="M -92 -14 q 92 -34 184 0 q -92 30 -184 0 z" fill="#ffe066"/>
+      </g>
+    </g>
+  </g>
+
+  ${pirate('nikolas', 560, false)}
+  ${pirate('pirogos', 1080, true)}
+</svg>`;
+}
+
+/* ── Ο αναπαραγωγέας σκηνών ─────────────────────────────────── */
+
+function createCartoon(host, { speak, stopSpeaking, isSoundOn }) {
+  host.innerHTML = `
+    <div class="ct-stage" id="ct-stage">
+      ${sceneSvg()}
+      <div class="ct-bubble" id="ct-bubble" hidden>
+        <span class="ct-bubble__who" id="ct-who"></span>
+        <p class="ct-bubble__text" id="ct-text"></p>
+      </div>
+      <p class="ct-caption" id="ct-caption" aria-live="polite"></p>
+    </div>`;
+
+  const stage = host.querySelector('#ct-stage');
+  const bubble = host.querySelector('#ct-bubble');
+  const whoEl = host.querySelector('#ct-who');
+  const textEl = host.querySelector('#ct-text');
+  const captionEl = host.querySelector('#ct-caption');
+  const chars = {
+    nikolas: host.querySelector('#ct-nikolas'),
+    pirogos: host.querySelector('#ct-pirogos'),
+  };
+
+  let timers = [];
+  let typing = null;
+  let finished = null;
+
+  const clearTimers = () => {
+    timers.forEach(clearTimeout);
+    timers = [];
+    clearInterval(typing);
+    typing = null;
+  };
+  const later = (fn, ms) => { timers.push(setTimeout(fn, ms)); };
+
+  /* Ατάκες σαν «ΠΙΡΟΓΟΣ: κείμενο» μετατρέπονται σε beats αυτόματα,
+     ώστε να παίζει και ένα JSON που έχει μόνο `lines`. */
+  function toBeats(clip) {
+    if (Array.isArray(clip.beats) && clip.beats.length) return clip.beats;
+    return (clip.lines || []).map((line) => {
+      const match = /^([Α-ΩΪΫA-Z\s-]+):\s*(.*)$/.exec(line);
+      const label = (match ? match[1] : '').trim();
+      const speaker = label.startsWith('ΠΙΡΟΓΟΣ') ? 'pirogos'
+        : label ? 'nikolas' : 'narrator';
+      return { speaker, text: match ? match[2] : line };
+    });
+  }
+
+  function resetActors() {
+    Object.values(chars).forEach((el) => {
+      el.classList.remove('is-talking', 'is-active');
+      el.dataset.gesture = '';
+    });
+    stage.dataset.focus = 'wide';
+    stage.dataset.fx = '';
+  }
+
+  function playBeat(beat, index, beats, onDone) {
+    const speaker = chars[beat.speaker] ? beat.speaker : null;
+    resetActors();
+
+    if (speaker) {
+      const actor = chars[speaker];
+      actor.classList.add('is-active', 'is-talking');
+      actor.dataset.gesture = beat.gesture || '';
+      stage.dataset.focus = CHARACTERS[speaker].side;
+      whoEl.textContent = CHARACTERS[speaker].name;
+      bubble.dataset.side = CHARACTERS[speaker].side;
+      bubble.hidden = false;
+    } else {
+      bubble.hidden = true;
+    }
+    if (beat.fx) stage.dataset.fx = beat.fx;
+
+    captionEl.textContent = beat.text;
+
+    // Γράψιμο του κειμένου γράμμα-γράμμα, όσο «μιλάει» ο χαρακτήρας.
+    textEl.textContent = '';
+    let i = 0;
+    typing = setInterval(() => {
+      i += 1;
+      textEl.textContent = beat.text.slice(0, i);
+      if (i >= beat.text.length) { clearInterval(typing); typing = null; }
+    }, 28);
+
+    const words = beat.text.split(/\s+/).length;
+    const hold = beat.durationMs || Math.max(2600, 620 + words * 400);
+
+    if (isSoundOn()) {
+      speak(beat.text, {
+        pitch: speaker ? CHARACTERS[speaker].voicePitch : 1,
+        rate: speaker ? CHARACTERS[speaker].voiceRate : 0.95,
+      });
+    }
+
+    later(() => {
+      chars[speaker]?.classList.remove('is-talking');
+      onDone();
+    }, hold);
+  }
+
+  function play(clip, { onEnd, onProgress } = {}) {
+    stop();
+    finished = onEnd;
+    const beats = toBeats(clip);
+    stage.dataset.palette = clip.palette || 'sea';
+
+    if (!beats.length) { later(() => onEnd && onEnd(), 800); return; }
+
+    const step = (index) => {
+      if (index >= beats.length) {
+        resetActors();
+        bubble.hidden = true;
+        onProgress && onProgress(1);
+        later(() => finished && finished(), 700);
+        return;
+      }
+      onProgress && onProgress(index / beats.length);
+      playBeat(beats[index], index, beats, () => later(() => step(index + 1), 320));
+    };
+
+    later(() => step(0), 500);
+  }
+
+  function stop() {
+    clearTimers();
+    stopSpeaking();
+    resetActors();
+    bubble.hidden = true;
+    captionEl.textContent = '';
+    finished = null;
+  }
+
+  return { play, stop, element: stage };
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   Ο ΘΗΣΑΥΡΟΣ ΤΟΥ ΝΕΡΟΥ — μηχανή διαδραστικού βίντεο
+   -----------------------------------------------------------------
+   Ο κώδικας ΔΕΝ ξέρει τίποτα για την «Εξάτμιση». Όλο το περιεχόμενο
+   έρχεται από το JSON του σταθμού (data/stationN.json), ώστε οι
+   σταθμοί 2-4 να προστεθούν χωρίς αλλαγή κώδικα.
+   ═══════════════════════════════════════════════════════════════ */
+
+
+const STORAGE_KEY = 'water-treasure/v1';
+const DEFAULT_STATION = 1;
+const RING_CIRCUMFERENCE = 2 * Math.PI * 52;   // r = 52 στο SVG του timer
+
+const $ = (id) => document.getElementById(id);
+
+/* ── Κατάσταση παιχνιδιού ───────────────────────────────────── */
+
+const emptyState = () => ({
+  stationId: DEFAULT_STATION,
+  stepIndex: 0,
+  answers: {},
+  unlockedPieces: [],
+  inventory: [],
+  soundOn: true,
+});
+
+let state = emptyState();
+let station = null;      // το JSON του τρέχοντος σταθμού
+let manifest = null;     // data/stations.json
+let flow = [];           // τα βήματα της ροής
+let clipTimer = null;
+let questTimer = null;
+let audioCtx = null;
+let cartoon = null;      // ο αναπαραγωγέας των κινούμενων σκηνών
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = { ...emptyState(), ...JSON.parse(raw) };
+  } catch {
+    /* Σε ιδιωτική περιήγηση ή κλειδωμένο storage συνεχίζουμε in-memory. */
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    /* Αν δεν γράφεται, το παιχνίδι δουλεύει κανονικά — απλά δεν συνεχίζει μετά. */
+  }
+}
+
+function clearState() {
+  state = emptyState();
+  try { localStorage.removeItem(STORAGE_KEY); } catch { /* ό,τι και να γίνει, συνεχίζουμε */ }
+}
+
+/* ── Ήχος: μικρά μοτίβα με WebAudio (χωρίς αρχεία ήχου) ─────── */
+
+function ensureAudio() {
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function tone(freq, duration = 0.18, type = 'sine', delay = 0, gain = 0.16) {
+  const ctx = ensureAudio();
+  if (!ctx || !state.soundOn) return;
+  const osc = ctx.createOscillator();
+  const amp = ctx.createGain();
+  const t0 = ctx.currentTime + delay;
+  osc.type = type;
+  osc.frequency.value = freq;
+  amp.gain.setValueAtTime(0.0001, t0);
+  amp.gain.exponentialRampToValueAtTime(gain, t0 + 0.02);
+  amp.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+  osc.connect(amp).connect(ctx.destination);
+  osc.start(t0);
+  osc.stop(t0 + duration + 0.05);
+}
+
+const sfx = {
+  tap:      () => tone(520, 0.1, 'triangle'),
+  correct:  () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.22, 'sine', i * 0.11)),
+  gentle:   () => [440, 554].forEach((f, i) => tone(f, 0.24, 'sine', i * 0.13)),
+  tick:     () => tone(880, 0.07, 'square', 0, 0.08),
+  finish:   () => [659, 880].forEach((f, i) => tone(f, 0.3, 'triangle', i * 0.15)),
+  unlock:   () => [392, 523, 659, 784, 1046].forEach((f, i) => tone(f, 0.3, 'sine', i * 0.12)),
+};
+
+/* ── Αφήγηση κειμένων (για παιδιά που δεν διαβάζουν ακόμα) ──── */
+
+function speak(text, { pitch = 1.05, rate = 0.92 } = {}) {
+  if (!state.soundOn || !text || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'el-GR';
+  utterance.rate = rate;
+  utterance.pitch = pitch;
+  window.speechSynthesis.speak(utterance);
+}
+
+function stopSpeaking() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+function announce(text) {
+  $('live-region').textContent = text;
+}
+
+/* ── Φόρτωση δεδομένων ──────────────────────────────────────── */
+
+async function loadJson(path) {
+  const response = await fetch(path, { cache: 'no-cache' });
+  if (!response.ok) throw new Error(`Δεν φορτώθηκε το ${path} (${response.status})`);
+  return response.json();
+}
+
+function normalizeClip(clip, index) {
+  const base = typeof clip === 'string' ? { src: clip } : { ...clip };
+  return {
+    ...base,                       // κρατάμε ό,τι άλλο ορίζει το JSON (π.χ. beats)
+    src: base.src || '',
+    label: base.label || `Σκηνή ${index + 1}`,
+    subtitle: base.subtitle || '',
+    palette: base.palette || 'sea',
+    beats: Array.isArray(base.beats) ? base.beats : [],
+    lines: Array.isArray(base.lines) ? base.lines : [],
+  };
+}
+
+/* Η προεπιλεγμένη ροή: κλιπ → quiz → κλιπ → σωματικό → κλιπ →
+   ανταμοιβή → μετάβαση. Ένα JSON μπορεί να ορίσει δικό του `flow`. */
+function buildFlow(cfg) {
+  const clips = (cfg.videoClips || []).map(normalizeClip);
+
+  if (Array.isArray(cfg.flow) && cfg.flow.length) {
+    return cfg.flow
+      .map((step) => (step.type === 'video'
+        ? { ...step, clip: clips[step.clipIndex ?? 0] }
+        : { ...step }))
+      .filter((step) => step.type !== 'video' || step.clip);
+  }
+
+  const steps = [];
+  if (clips[0]) steps.push({ type: 'video', clip: clips[0], label: 'Ιστορία' });
+  if (cfg.quiz) steps.push({ type: 'quiz', label: 'Ερώτηση' });
+  if (clips[1]) steps.push({ type: 'video', clip: clips[1], label: 'Αποκάλυψη' });
+  if (cfg.bodyQuest) steps.push({ type: 'bodyQuest', label: 'Παιχνίδι' });
+  if (clips[2]) steps.push({ type: 'video', clip: clips[2], label: 'Ανταμοιβή' });
+  if (cfg.reward) steps.push({ type: 'reward', label: 'Χάρτης' });
+  steps.push({ type: 'transition', label: 'Συνέχεια' });
+
+  // Τυχόν επιπλέον κλιπ (σταθμοί με περισσότερες σκηνές) μπαίνουν πριν την ανταμοιβή.
+  clips.slice(3).forEach((clip, i) => {
+    const rewardIndex = steps.findIndex((s) => s.type === 'reward');
+    const at = rewardIndex === -1 ? steps.length : rewardIndex;
+    steps.splice(at + i, 0, { type: 'video', clip, label: 'Ιστορία' });
+  });
+
+  return steps;
+}
+
+/* ── Οθόνες ─────────────────────────────────────────────────── */
+
+const SCREENS = ['screen-start', 'screen-video', 'screen-reward', 'screen-transition'];
+
+function showScreen(id) {
+  SCREENS.forEach((screenId) => { $(screenId).hidden = screenId !== id; });
+}
+
+function renderSteps() {
+  const list = $('steps');
+  list.innerHTML = '';
+  flow.forEach((step, index) => {
+    const li = document.createElement('li');
+    li.className = index < state.stepIndex ? 'is-done'
+      : index === state.stepIndex ? 'is-current' : '';
+    li.title = step.label || '';
+    list.appendChild(li);
+  });
+}
+
+function renderBag() {
+  const list = $('bag-items');
+  list.innerHTML = '';
+  state.inventory.forEach((item) => {
+    const li = document.createElement('li');
+    const img = document.createElement('img');
+    img.src = item.image;
+    img.alt = item.label || '';
+    li.appendChild(img);
+    list.appendChild(li);
+  });
+  if (!state.inventory.length) {
+    const li = document.createElement('li');
+    li.setAttribute('aria-hidden', 'true');
+    list.appendChild(li);
+  }
+}
+
+/* ── Ροή ────────────────────────────────────────────────────── */
+
+function goToStep(index) {
+  stopClip();
+  stopQuest();
+  stopSpeaking();
+
+  state.stepIndex = Math.max(0, Math.min(index, flow.length - 1));
+  saveState();
+  renderSteps();
+
+  const step = flow[state.stepIndex];
+  hideOverlays();
+
+  switch (step.type) {
+    case 'video':      playClip(step.clip); break;
+    case 'quiz':       showQuiz(); break;
+    case 'bodyQuest':  showQuest(); break;
+    case 'reward':     showReward(); break;
+    case 'transition': showTransition(); break;
+    default:           nextStep();
+  }
+}
+
+function nextStep() {
+  if (state.stepIndex >= flow.length - 1) {
+    showTransition();
+    return;
+  }
+  goToStep(state.stepIndex + 1);
+}
+
+function hideOverlays() {
+  $('overlay-quiz').hidden = true;
+  $('overlay-quest').hidden = true;
+  $('videostage').classList.remove('is-overlaid');
+}
+
+/* ── Βίντεο & placeholder καρέ ──────────────────────────────── */
+
+function stopClip() {
+  clearInterval(clipTimer);
+  clipTimer = null;
+  if (cartoon) cartoon.stop();
+  const video = $('video');
+  video.pause();
+  video.onended = null;
+  video.onerror = null;
+  video.ontimeupdate = null;
+}
+
+function setProgress(ratio) {
+  $('video-progress').style.width = `${Math.min(100, Math.max(0, ratio * 100))}%`;
+}
+
+function playClip(clip) {
+  showScreen('screen-video');
+  const video = $('video');
+  const host = $('cartoon-host');
+  setProgress(0);
+
+  // Η κινούμενη σκηνή παίζει τους διαλόγους σαν καρτούν, με φωνές και
+  // χειρονομίες. Χρησιμοποιείται όσο δεν υπάρχει γυρισμένο βίντεο.
+  const runCartoon = () => {
+    clearInterval(clipTimer);
+    clipTimer = null;
+    video.pause();
+    video.hidden = true;
+    host.hidden = false;
+    cartoon.play(clip, { onEnd: onClipEnd, onProgress: setProgress });
+  };
+
+  if (!clip.src) { runCartoon(); return; }
+
+  // Πραγματικό βίντεο· αν λείπει το αρχείο, πέφτουμε στην κινούμενη σκηνή.
+  host.hidden = true;
+  cartoon.stop();
+  video.hidden = false;
+  video.src = clip.src;
+  video.onerror = runCartoon;
+  video.onended = onClipEnd;
+  video.ontimeupdate = () => {
+    if (video.duration) setProgress(video.currentTime / video.duration);
+  };
+  video.play().catch(runCartoon);
+}
+
+function onClipEnd() {
+  setProgress(1);
+  nextStep();
+}
+
+function replayClip() {
+  const step = flow[state.stepIndex];
+  if (step && step.type === 'video') playClip(step.clip);
+}
+
+/* ── Interactive Point A — Quiz ─────────────────────────────── */
+
+function showQuiz() {
+  const quiz = station.quiz;
+  showScreen('screen-video');
+  $('videostage').classList.add('is-overlaid');
+  $('overlay-quiz').hidden = false;
+
+  $('quiz-question').textContent = quiz.question;
+  $('quiz-helper').textContent = quiz.helper || '';
+  $('quiz-feedback').hidden = true;
+
+  const container = $('quiz-options');
+  container.className = 'options';
+  container.innerHTML = '';
+
+  quiz.options.forEach((option, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'option';
+    button.dataset.index = String(index);
+
+    if (option.icon) {
+      const img = document.createElement('img');
+      img.src = option.icon;
+      img.alt = '';
+      button.appendChild(img);
+    }
+    const span = document.createElement('span');
+    span.textContent = option.text;
+    button.appendChild(span);
+
+    button.addEventListener('click', () => answerQuiz(index));
+    container.appendChild(button);
+  });
+
+  speak(`${quiz.question} ${quiz.options.map((o) => o.text).join('. ')}`);
+  announce(quiz.question);
+}
+
+function answerQuiz(index) {
+  const quiz = station.quiz;
+  const container = $('quiz-options');
+  if (container.classList.contains('is-answered')) return;
+  container.classList.add('is-answered');
+
+  const chosen = quiz.options[index];
+  state.answers.quiz = index;
+  saveState();
+
+  // Καμία απάντηση δεν μπλοκάρει: δείχνουμε τη σωστή και ενθαρρύνουμε.
+  Array.from(container.children).forEach((button, i) => {
+    if (i === index) button.classList.add('is-chosen');
+    if (quiz.options[i].correct) button.classList.add('is-correct');
+    else if (i !== index) button.classList.add('is-dimmed');
+  });
+
+  const message = chosen.feedback
+    || (chosen.correct ? 'Μπράβο!' : 'Ωραία σκέψη! Ας δούμε τι λέει ο καπετάνιος.');
+  $('quiz-feedback-text').textContent = message;
+  $('quiz-feedback').hidden = false;
+  $('btn-quiz-continue').textContent = quiz.continueLabel || 'Συνέχεια';
+  $('btn-quiz-continue').focus();
+
+  if (chosen.correct) sfx.correct(); else sfx.gentle();
+  speak(message);
+  announce(message);
+}
+
+/* ── Interactive Point B — Σωματικό παιχνίδι ────────────────── */
+
+function stopQuest() {
+  clearInterval(questTimer);
+  questTimer = null;
+}
+
+function showQuest() {
+  const quest = station.bodyQuest;
+  showScreen('screen-video');
+  $('videostage').classList.add('is-overlaid');
+  $('overlay-quest').hidden = false;
+
+  $('quest-title').textContent = quest.title || quest.instruction;
+  $('quest-hint').textContent = quest.adultHint || '';
+  $('btn-quest-done').textContent = quest.doneLabel || 'Το κάναμε!';
+  $('btn-quest-done').classList.remove('is-pulsing');
+  $('timer').classList.remove('is-finished');
+
+  const steps = $('quest-steps');
+  steps.innerHTML = '';
+  (quest.steps && quest.steps.length ? quest.steps : [quest.instruction]).forEach((text) => {
+    const li = document.createElement('li');
+    li.textContent = text;
+    steps.appendChild(li);
+  });
+
+  const total = quest.durationSeconds || 25;
+  let remaining = total;
+  $('timer-fill').style.strokeDasharray = String(RING_CIRCUMFERENCE);
+  $('timer-fill').style.strokeDashoffset = '0';
+  $('timer-count').textContent = String(remaining);
+
+  speak([quest.instruction, ...(quest.steps || [])].join('. '));
+  announce(quest.instruction);
+
+  stopQuest();
+  questTimer = setInterval(() => {
+    remaining -= 1;
+    $('timer-count').textContent = String(Math.max(0, remaining));
+    $('timer-fill').style.strokeDashoffset =
+      String(RING_CIRCUMFERENCE * (1 - remaining / total));
+
+    if (remaining <= 5 && remaining > 0) sfx.tick();
+    if (remaining <= 0) {
+      stopQuest();
+      $('timer').classList.add('is-finished');
+      $('btn-quest-done').classList.add('is-pulsing');
+      $('timer-sr').textContent = 'Ο χρόνος τελείωσε. Πατήστε «Το κάναμε!».';
+      sfx.finish();
+    }
+  }, 1000);
+}
+
+/* ── Ανταμοιβή: ξεκλείδωμα χάρτη + αντικείμενο ──────────────── */
+
+async function renderMap(currentPieceId) {
+  const holder = $('mapholder');
+  holder.innerHTML = '';
+
+  try {
+    const response = await fetch('assets/map/map.svg', { cache: 'no-cache' });
+    if (!response.ok) throw new Error('map');
+    holder.innerHTML = await response.text();
+  } catch {
+    // Άνοιγμα με διπλό κλικ (file://): το fetch μπλοκάρεται — δείχνουμε απλή εικόνα.
+    const img = document.createElement('img');
+    img.src = 'assets/map/map.svg';
+    img.alt = 'Ο χάρτης του θησαυρού';
+    img.style.width = '100%';
+    holder.appendChild(img);
+    return;
+  }
+
+  state.unlockedPieces.forEach((id) => {
+    const piece = holder.querySelector(`#${CSS.escape(id)}`);
+    if (piece) piece.classList.add('is-unlocked');
+  });
+
+  const current = currentPieceId && holder.querySelector(`#${CSS.escape(currentPieceId)}`);
+  if (current) {
+    current.classList.add('is-unlocked');
+    // Επανεκκίνηση της animation ώστε να «γεμίσει» μπροστά στα παιδιά.
+    current.classList.remove('is-revealing');
+    void current.getBoundingClientRect();
+    current.classList.add('is-revealing');
+  }
+}
+
+function showReward() {
+  const reward = station.reward;
+  showScreen('screen-reward');
+
+  const pieceId = reward.mapPieceId || `piece-${station.station}`;
+  if (!state.unlockedPieces.includes(pieceId)) state.unlockedPieces.push(pieceId);
+
+  if (reward.inventoryItem
+      && !state.inventory.some((item) => item.image === reward.inventoryItem)) {
+    state.inventory.push({
+      image: reward.inventoryItem,
+      label: reward.inventoryItemLabel || 'Στοιχείο',
+    });
+  }
+  saveState();
+
+  $('reward-title').textContent = reward.title || 'Ξεκλειδώσατε ένα κομμάτι του χάρτη!';
+  $('piece-image').src = reward.mapPieceImage || '';
+  $('piece-image').alt = reward.mapPieceLabel || '';
+  $('piece-label').textContent = reward.mapPieceLabel || '';
+  $('item-image').src = reward.inventoryItem || '';
+  $('item-image').alt = reward.inventoryItemLabel || '';
+  $('item-label').textContent = reward.inventoryItemLabel || '';
+  $('btn-reward-continue').textContent = reward.continueLabel || 'Συνεχίζουμε!';
+
+  renderBag();
+  renderMap(pieceId);
+  sfx.unlock();
+  speak(reward.title || '');
+  announce(reward.title || '');
+}
+
+/* ── Μετάβαση στον επόμενο σταθμό ───────────────────────────── */
+
+function showTransition() {
+  showScreen('screen-transition');
+  state.stepIndex = flow.length - 1;
+  saveState();
+  renderSteps();
+
+  const nextId = station.nextStation;
+  const next = manifest && manifest.stations.find((s) => s.station === nextId);
+  const button = $('btn-next-station');
+
+  if (next) {
+    $('transition-title').textContent = `Συνέχεια στον Σταθμό ${next.station}: ${next.title}`;
+    if (next.available) {
+      $('transition-text').textContent = 'Ο ατμός ανεβαίνει ψηλά... Πάμε να δούμε τι θα συμβεί εκεί!';
+      button.disabled = false;
+      button.textContent = `Πάμε στον Σταθμό ${next.station}!`;
+    } else {
+      $('transition-text').textContent =
+        `Ο Σταθμός ${next.station} («${next.title}») ετοιμάζεται. Μέχρι τότε, μπορείτε να ξαναπαίξετε τον Σταθμό ${station.station}.`;
+      button.disabled = true;
+      button.textContent = 'Σύντομα κοντά σας';
+    }
+  } else {
+    $('transition-title').textContent = 'Τέλος του ταξιδιού!';
+    $('transition-text').textContent = 'Βρήκατε όλα τα κομμάτια του χάρτη!';
+    button.disabled = true;
+  }
+
+  speak($('transition-title').textContent);
+}
+
+/* ── Έναρξη σταθμού ─────────────────────────────────────────── */
+
+async function startStation(stationId, { fromStart = true } = {}) {
+  const entry = manifest.stations.find((s) => s.station === stationId)
+    || manifest.stations[0];
+
+  station = await loadJson(entry.data);
+  flow = buildFlow(station);
+  state.stationId = station.station;
+
+  $('topbar-station').textContent = `Σταθμός ${station.station}`;
+  $('topbar-name').textContent = station.title;
+  document.title = `Ο Θησαυρός του Νερού — Σταθμός ${station.station}: ${station.title}`;
+
+  renderBag();
+  goToStep(fromStart ? 0 : state.stepIndex);
+}
+
+function showStartScreen() {
+  showScreen('screen-start');
+  const intro = station ? station.intro : null;
+  if (intro) {
+    $('start-text').textContent = intro.text || '';
+    $('btn-start').textContent = intro.startLabel || 'Ξεκινάμε!';
+    if (intro.headline) $('start-title').textContent = intro.headline;
+  }
+  const canResume = state.stepIndex > 0 && state.stepIndex < flow.length;
+  $('btn-resume').hidden = !canResume;
+  renderSteps();
+  renderBag();
+}
+
+/* ── Χειριστές κουμπιών ─────────────────────────────────────── */
+
+function wireEvents() {
+  $('btn-start').addEventListener('click', () => {
+    ensureAudio();
+    sfx.tap();
+    goToStep(0);
+  });
+
+  $('btn-resume').addEventListener('click', () => {
+    ensureAudio();
+    sfx.tap();
+    goToStep(state.stepIndex);
+  });
+
+  $('btn-skip').addEventListener('click', () => { sfx.tap(); stopClip(); nextStep(); });
+  $('btn-replay').addEventListener('click', () => { sfx.tap(); replayClip(); });
+  $('btn-quiz-continue').addEventListener('click', () => { sfx.tap(); nextStep(); });
+  $('btn-quest-done').addEventListener('click', () => { sfx.tap(); stopQuest(); nextStep(); });
+  $('btn-reward-continue').addEventListener('click', () => { sfx.tap(); nextStep(); });
+
+  $('btn-replay-station').addEventListener('click', () => {
+    sfx.tap();
+    startStation(state.stationId, { fromStart: true });
+  });
+
+  $('btn-next-station').addEventListener('click', async () => {
+    sfx.tap();
+    const nextId = station.nextStation;
+    const next = manifest.stations.find((s) => s.station === nextId);
+    if (next && next.available) {
+      state.stepIndex = 0;
+      await startStation(nextId, { fromStart: true });
+    }
+  });
+
+  $('btn-sound').addEventListener('click', (event) => {
+    state.soundOn = !state.soundOn;
+    event.currentTarget.setAttribute('aria-pressed', String(state.soundOn));
+    if (!state.soundOn) stopSpeaking(); else sfx.tap();
+    saveState();
+  });
+
+  // «Νέα ομάδα»: καθαρίζει τον χάρτη και την τσάντα για το επόμενο τμήμα.
+  $('btn-restart').addEventListener('click', async () => {
+    const ok = window.confirm(
+      'Νέα ομάδα παιδιών;\n\nΟ χάρτης και η τσάντα αδειάζουν και ξεκινάμε από την αρχή.'
+    );
+    if (!ok) return;
+    const sound = state.soundOn;
+    clearState();
+    state.soundOn = sound;
+    saveState();
+    await startStation(DEFAULT_STATION, { fromStart: true });
+    showStartScreen();
+  });
+
+  // Κενό/Enter σε οθόνη βίντεο = παύση/συνέχεια για τον ενήλικα.
+  document.addEventListener('keydown', (event) => {
+    if (event.code !== 'Space' || $('screen-video').hidden) return;
+    if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+    event.preventDefault();
+    const video = $('video');
+    if (video.hidden) return;
+    if (video.paused) video.play(); else video.pause();
+  });
+
+  window.addEventListener('beforeunload', saveState);
+}
+
+/* ── Εκκίνηση ───────────────────────────────────────────────── */
+
+async function boot() {
+  loadState();
+  $('btn-sound').setAttribute('aria-pressed', String(state.soundOn));
+  cartoon = createCartoon($('cartoon-host'), {
+    speak,
+    stopSpeaking,
+    isSoundOn: () => state.soundOn,
+  });
+  wireEvents();
+
+  // ?station=2 φορτώνει οποιονδήποτε σταθμό για δοκιμή, ακόμα κι αν δεν
+  // έχει «ανοίξει» για τα παιδιά (χρήσιμο για έλεγχο νέων σεναρίων).
+  const requested = parseInt(new URLSearchParams(location.search).get('station'), 10);
+
+  try {
+    manifest = await loadJson('data/stations.json');
+    if (Number.isInteger(requested)) {
+      await startStation(requested, { fromStart: true });
+    } else {
+      await startStation(state.stationId || DEFAULT_STATION, { fromStart: false });
+    }
+  } catch (error) {
+    $('start-text').textContent =
+      'Δεν φορτώθηκαν τα δεδομένα. Ανοίξτε την εφαρμογή μέσω τοπικού server '
+      + '(π.χ. python3 -m http.server) και όχι με διπλό κλικ στο αρχείο.';
+    console.error(error);
+  }
+
+  showStartScreen();
+}
+
+boot();
+
+</script>

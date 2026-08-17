@@ -6,6 +6,8 @@
    σταθμοί 2-4 να προστεθούν χωρίς αλλαγή κώδικα.
    ═══════════════════════════════════════════════════════════════ */
 
+import { createCartoon } from './cartoon.js';
+
 const STORAGE_KEY = 'water-treasure/v1';
 const DEFAULT_STATION = 1;
 const RING_CIRCUMFERENCE = 2 * Math.PI * 52;   // r = 52 στο SVG του timer
@@ -27,9 +29,10 @@ let state = emptyState();
 let station = null;      // το JSON του τρέχοντος σταθμού
 let manifest = null;     // data/stations.json
 let flow = [];           // τα βήματα της ροής
-let clipTimer = null;    // χρονόμετρο για τα placeholder «βίντεο»
+let clipTimer = null;
 let questTimer = null;
 let audioCtx = null;
+let cartoon = null;      // ο αναπαραγωγέας των κινούμενων σκηνών
 
 function loadState() {
   try {
@@ -91,13 +94,13 @@ const sfx = {
 
 /* ── Αφήγηση κειμένων (για παιδιά που δεν διαβάζουν ακόμα) ──── */
 
-function speak(text) {
+function speak(text, { pitch = 1.05, rate = 0.92 } = {}) {
   if (!state.soundOn || !text || !('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = 'el-GR';
-  utterance.rate = 0.92;
-  utterance.pitch = 1.05;
+  utterance.rate = rate;
+  utterance.pitch = pitch;
   window.speechSynthesis.speak(utterance);
 }
 
@@ -120,11 +123,12 @@ async function loadJson(path) {
 function normalizeClip(clip, index) {
   const base = typeof clip === 'string' ? { src: clip } : { ...clip };
   return {
+    ...base,                       // κρατάμε ό,τι άλλο ορίζει το JSON (π.χ. beats)
     src: base.src || '',
     label: base.label || `Σκηνή ${index + 1}`,
     subtitle: base.subtitle || '',
     palette: base.palette || 'sea',
-    placeholderSeconds: base.placeholderSeconds || 18,
+    beats: Array.isArray(base.beats) ? base.beats : [],
     lines: Array.isArray(base.lines) ? base.lines : [],
   };
 }
@@ -242,6 +246,7 @@ function hideOverlays() {
 function stopClip() {
   clearInterval(clipTimer);
   clipTimer = null;
+  if (cartoon) cartoon.stop();
   const video = $('video');
   video.pause();
   video.onended = null;
@@ -256,51 +261,33 @@ function setProgress(ratio) {
 function playClip(clip) {
   showScreen('screen-video');
   const video = $('video');
-  const placeholder = $('placeholder');
+  const host = $('cartoon-host');
   setProgress(0);
 
-  const runPlaceholder = () => {
-    stopClip();
+  // Η κινούμενη σκηνή παίζει τους διαλόγους σαν καρτούν, με φωνές και
+  // χειρονομίες. Χρησιμοποιείται όσο δεν υπάρχει γυρισμένο βίντεο.
+  const runCartoon = () => {
+    clearInterval(clipTimer);
+    clipTimer = null;
+    video.pause();
     video.hidden = true;
-    placeholder.hidden = false;
-    placeholder.dataset.palette = clip.palette;
-    $('placeholder-label').textContent = clip.label;
-    $('placeholder-subtitle').textContent = clip.subtitle;
-
-    const lines = clip.lines.length ? clip.lines : [clip.subtitle || '…'];
-    const total = clip.placeholderSeconds;
-    const perLine = total / lines.length;
-    let elapsed = 0;
-    let lineIndex = -1;
-
-    const advanceLine = () => {
-      lineIndex += 1;
-      if (lineIndex >= lines.length) return;
-      $('placeholder-line').textContent = lines[lineIndex];
-      speak(lines[lineIndex].replace(/^[Α-ΩΪΫA-Z\s-]+:\s*/, ''));
-    };
-    advanceLine();
-
-    clipTimer = setInterval(() => {
-      elapsed += 0.25;
-      setProgress(elapsed / total);
-      if (Math.floor(elapsed / perLine) > lineIndex) advanceLine();
-      if (elapsed >= total) { stopClip(); onClipEnd(); }
-    }, 250);
+    host.hidden = false;
+    cartoon.play(clip, { onEnd: onClipEnd, onProgress: setProgress });
   };
 
-  if (!clip.src) { runPlaceholder(); return; }
+  if (!clip.src) { runCartoon(); return; }
 
-  // Πραγματικό βίντεο· αν λείπει το αρχείο, πέφτουμε στο placeholder καρέ.
-  placeholder.hidden = true;
+  // Πραγματικό βίντεο· αν λείπει το αρχείο, πέφτουμε στην κινούμενη σκηνή.
+  host.hidden = true;
+  cartoon.stop();
   video.hidden = false;
   video.src = clip.src;
-  video.onerror = runPlaceholder;
+  video.onerror = runCartoon;
   video.onended = onClipEnd;
   video.ontimeupdate = () => {
     if (video.duration) setProgress(video.currentTime / video.duration);
   };
-  video.play().catch(runPlaceholder);
+  video.play().catch(runCartoon);
 }
 
 function onClipEnd() {
@@ -643,6 +630,11 @@ function wireEvents() {
 async function boot() {
   loadState();
   $('btn-sound').setAttribute('aria-pressed', String(state.soundOn));
+  cartoon = createCartoon($('cartoon-host'), {
+    speak,
+    stopSpeaking,
+    isSoundOn: () => state.soundOn,
+  });
   wireEvents();
 
   // ?station=2 φορτώνει οποιονδήποτε σταθμό για δοκιμή, ακόμα κι αν δεν

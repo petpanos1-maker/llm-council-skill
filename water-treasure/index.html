@@ -54,13 +54,8 @@
       <div class="videostage" id="videostage">
         <video class="videostage__video" id="video" playsinline preload="auto"></video>
 
-        <!-- Placeholder «βίντεο» όσο δεν υπάρχουν τα πραγματικά κλιπ -->
-        <div class="placeholder" id="placeholder" hidden>
-          <div class="placeholder__badge" id="placeholder-label">Σκηνή</div>
-          <p class="placeholder__subtitle" id="placeholder-subtitle"></p>
-          <p class="placeholder__line" id="placeholder-line" aria-live="polite"></p>
-          <p class="placeholder__note">Πρόχειρο καρέ — εδώ θα μπει το πραγματικό βιντεάκι.</p>
-        </div>
+        <!-- Κινούμενη σκηνή: παίζει όσο δεν υπάρχει γυρισμένο βίντεο -->
+        <div class="cartoon-host" id="cartoon-host" hidden></div>
 
         <div class="videobar">
           <div class="videobar__progress"><span id="video-progress"></span></div>
