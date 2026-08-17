@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ο Θησαυρός του Νερού — Σταθμός 1: Εξάτμιση</title>
+  <meta name="description" content="Διαδραστική εμπειρία για τον κύκλο του νερού. Σταθμός 1: Εξάτμιση.">
+  <link rel="icon" href="assets/items/steam-bottle.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="app" class="app">
+
+  <!-- ══ ΜΠΑΡΑ ΚΟΡΥΦΗΣ ══════════════════════════════════════════ -->
+  <header class="topbar">
+    <div class="topbar__title">
+      <span class="topbar__station" id="topbar-station">Σταθμός 1</span>
+      <span class="topbar__name" id="topbar-name">Εξάτμιση</span>
+    </div>
+
+    <ol class="steps" id="steps" aria-label="Πρόοδος σταθμού"></ol>
+
+    <div class="topbar__tools">
+      <button type="button" class="icon-btn" id="btn-sound" aria-pressed="true"
+              title="Αφήγηση κειμένων (ήχος)">
+        <span aria-hidden="true">🔊</span><span class="sr-only">Αφήγηση κειμένων</span>
+      </button>
+      <button type="button" class="icon-btn" id="btn-restart" title="Από την αρχή">
+        <span aria-hidden="true">↺</span><span class="sr-only">Ξεκίνα από την αρχή</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ══ ΣΚΗΝΗ ══════════════════════════════════════════════════ -->
+  <main class="stage" id="stage">
+
+    <!-- ── Οθόνη έναρξης ──────────────────────────────────────── -->
+    <section class="screen screen--start" id="screen-start" aria-labelledby="start-title">
+      <div class="start__card">
+        <h1 class="start__headline" id="start-title">Ο ΘΗΣΑΥΡΟΣ ΤΟΥ ΝΕΡΟΥ</h1>
+        <p class="start__text" id="start-text"></p>
+        <button type="button" class="btn btn--huge" id="btn-start">Σαλπάρουμε!</button>
+        <button type="button" class="btn btn--ghost" id="btn-resume" hidden>
+          Συνέχεια από εκεί που μείναμε
+        </button>
+        <p class="start__hint">Για δασκάλους &amp; γονείς: η εμπειρία διαρκεί περίπου 5 λεπτά και
+          χρειάζεται λίγο χώρο για να σηκωθούν τα παιδιά όρθια.</p>
+      </div>
+    </section>
+
+    <!-- ── Οθόνη βίντεο + overlays ────────────────────────────── -->
+    <section class="screen screen--video" id="screen-video" hidden aria-label="Βίντεο">
+      <div class="videostage" id="videostage">
+        <video class="videostage__video" id="video" playsinline preload="auto"></video>
+
+        <!-- Placeholder «βίντεο» όσο δεν υπάρχουν τα πραγματικά κλιπ -->
+        <div class="placeholder" id="placeholder" hidden>
+          <div class="placeholder__badge" id="placeholder-label">Σκηνή</div>
+          <p class="placeholder__subtitle" id="placeholder-subtitle"></p>
+          <p class="placeholder__line" id="placeholder-line" aria-live="polite"></p>
+          <p class="placeholder__note">Πρόχειρο καρέ — εδώ θα μπει το πραγματικό βιντεάκι.</p>
+        </div>
+
+        <div class="videobar">
+          <div class="videobar__progress"><span id="video-progress"></span></div>
+          <div class="videobar__buttons">
+            <button type="button" class="btn btn--small" id="btn-replay">↺ Ξανά</button>
+            <button type="button" class="btn btn--small btn--ghost" id="btn-skip">Παράλειψη ⏭</button>
+          </div>
+        </div>
+
+        <!-- Overlay: QUIZ -->
+        <div class="overlay" id="overlay-quiz" hidden role="dialog" aria-labelledby="quiz-question">
+          <div class="overlay__inner">
+            <h2 class="overlay__title" id="quiz-question"></h2>
+            <p class="overlay__helper" id="quiz-helper"></p>
+            <div class="options" id="quiz-options"></div>
+            <div class="feedback" id="quiz-feedback" hidden aria-live="polite">
+              <p class="feedback__text" id="quiz-feedback-text"></p>
+              <button type="button" class="btn btn--big" id="btn-quiz-continue">Συνέχεια</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overlay: ΣΩΜΑΤΙΚΟ ΠΑΙΧΝΙΔΙ -->
+        <div class="overlay overlay--quest" id="overlay-quest" hidden role="dialog"
+             aria-labelledby="quest-title">
+          <div class="overlay__inner">
+            <h2 class="overlay__title" id="quest-title"></h2>
+            <div class="quest">
+              <div class="quest__anim" aria-hidden="true">
+                <svg viewBox="0 0 120 200" class="quest__svg">
+                  <g class="quest__sun">
+                    <circle cx="94" cy="26" r="15" fill="#ffb703"/>
+                    <g stroke="#ffb703" stroke-width="4" stroke-linecap="round">
+                      <line x1="94" y1="2" x2="94" y2="-4"/>
+                      <line x1="118" y1="26" x2="112" y2="26"/>
+                      <line x1="70" y1="26" x2="76" y2="26"/>
+                    </g>
+                  </g>
+                  <g class="quest__wisps" stroke="#8ecae6" stroke-width="7"
+                     stroke-linecap="round" fill="none">
+                    <path class="wisp wisp--1" d="M 30 150 C 18 128 42 116 30 96"/>
+                    <path class="wisp wisp--2" d="M 60 150 C 48 124 72 112 60 86"/>
+                    <path class="wisp wisp--3" d="M 90 150 C 78 130 102 118 90 100"/>
+                  </g>
+                  <g class="quest__sea">
+                    <path d="M 0 158 Q 30 146 60 158 T 120 158 L 120 200 L 0 200 Z" fill="#2a9dd6"/>
+                    <path d="M 0 172 Q 30 162 60 172 T 120 172 L 120 200 L 0 200 Z" fill="#1c7fb5"/>
+                  </g>
+                </svg>
+              </div>
+              <ol class="quest__steps" id="quest-steps"></ol>
+            </div>
+
+            <div class="timer" id="timer">
+              <svg class="timer__ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="timer__track" cx="60" cy="60" r="52"/>
+                <circle class="timer__fill" id="timer-fill" cx="60" cy="60" r="52"/>
+              </svg>
+              <span class="timer__count" id="timer-count" aria-live="off">25</span>
+              <span class="sr-only" id="timer-sr" aria-live="polite"></span>
+            </div>
+
+            <button type="button" class="btn btn--huge" id="btn-quest-done">Το κάναμε!</button>
+            <p class="overlay__hint" id="quest-hint"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Οθόνη ανταμοιβής / χάρτη ───────────────────────────── -->
+    <section class="screen screen--reward" id="screen-reward" hidden aria-labelledby="reward-title">
+      <h2 class="reward__title" id="reward-title"></h2>
+
+      <div class="reward__grid">
+        <div class="mapholder" id="mapholder" aria-label="Ο χάρτης του θησαυρού"></div>
+
+        <aside class="reward__side">
+          <figure class="piececard" id="piececard">
+            <img id="piece-image" alt="" width="340" height="200">
+            <figcaption id="piece-label"></figcaption>
+          </figure>
+          <figure class="itemcard" id="itemcard">
+            <img id="item-image" alt="" width="120" height="150">
+            <figcaption id="item-label"></figcaption>
+          </figure>
+        </aside>
+      </div>
+
+      <button type="button" class="btn btn--huge" id="btn-reward-continue">Συνεχίζουμε!</button>
+    </section>
+
+    <!-- ── Οθόνη μετάβασης ────────────────────────────────────── -->
+    <section class="screen screen--transition" id="screen-transition" hidden
+             aria-labelledby="transition-title">
+      <div class="transition__card">
+        <p class="transition__eyebrow">Τέλος Σταθμού 1</p>
+        <h2 class="transition__title" id="transition-title">Συνέχεια στον Σταθμό 2</h2>
+        <p class="transition__text" id="transition-text"></p>
+        <div class="transition__buttons">
+          <button type="button" class="btn btn--big" id="btn-next-station">Επόμενος σταθμός</button>
+          <button type="button" class="btn btn--ghost" id="btn-replay-station">Ξανά ο Σταθμός 1</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ══ ΤΣΑΝΤΑ / INVENTORY ═════════════════════════════════════ -->
+  <footer class="bag" id="bag">
+    <span class="bag__label">Η τσάντα μας:</span>
+    <ul class="bag__items" id="bag-items" aria-live="polite"></ul>
+  </footer>
+
+  <p class="sr-only" id="live-region" aria-live="polite"></p>
+</div>
+
+<script src="js/app.js" type="module"></script>
+</body>
+</html>

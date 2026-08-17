@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img"
+     aria-label="Το νερό παγώνει">
+  <title>Παγώνει</title>
+  <path d="M 0 84 Q 20 74 40 84 T 80 84 T 120 84 L 120 120 L 0 120 Z" fill="#2a9dd6"/>
+  <g stroke="#4cc9f0" stroke-width="9" stroke-linecap="round">
+    <line x1="60" y1="14" x2="60" y2="82"/>
+    <line x1="30" y1="31" x2="90" y2="65"/>
+    <line x1="90" y1="31" x2="30" y2="65"/>
+  </g>
+  <g stroke="#4cc9f0" stroke-width="7" stroke-linecap="round">
+    <path d="M 60 24 L 50 34 M 60 24 L 70 34"/>
+    <path d="M 60 72 L 50 62 M 60 72 L 70 62"/>
+  </g>
+  <rect x="16" y="92" width="88" height="16" rx="8" fill="#a8e7ff"/>
+</svg>

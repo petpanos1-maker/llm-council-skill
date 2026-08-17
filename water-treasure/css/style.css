@@ -1,0 +1,513 @@
+/* ═══════════════════════════════════════════════════════════════
+   Ο ΘΗΣΑΥΡΟΣ ΤΟΥ ΝΕΡΟΥ — Σταθμός 1
+   Στυλ για μικρά παιδιά: μεγάλα κουμπιά, καθαρή γραμματοσειρά,
+   υψηλή αντίθεση, δουλεύει σε tablet και σε προτζέκτορα τάξης.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  --sea-deep: #0b3954;
+  --sea: #1c7fb5;
+  --sea-light: #2a9dd6;
+  --sky: #bfe3f5;
+  --sand: #f6e7c3;
+  --sand-dark: #e6d0a3;
+  --wood: #8a5a2b;
+  --gold: #ffb703;
+  --gold-light: #ffe066;
+  --ok: #2e9e4f;
+  --ink: #16232b;
+
+  --radius: 22px;
+  --shadow: 0 10px 30px rgba(11, 57, 84, 0.25);
+  --tap: 64px;                 /* ελάχιστο ύψος κουμπιού για παιδικά δάχτυλα */
+  --font: "Verdana", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--sea-deep);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 18px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Σκελετός ────────────────────────────────────────────────── */
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background:
+    radial-gradient(120% 80% at 50% 0%, #1d6a95 0%, var(--sea-deep) 70%);
+}
+
+/* ── Μπάρα κορυφής ───────────────────────────────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px clamp(10px, 3vw, 24px);
+  background: rgba(11, 57, 84, 0.9);
+  color: #fff;
+  border-bottom: 3px solid rgba(255, 255, 255, 0.15);
+  flex-wrap: wrap;
+}
+
+.topbar__title { display: flex; flex-direction: column; line-height: 1.15; }
+.topbar__station { font-size: 0.75rem; letter-spacing: 0.12em; opacity: 0.8; }
+.topbar__name { font-size: 1.15rem; font-weight: 700; }
+
+.topbar__tools { margin-inline-start: auto; display: flex; gap: 8px; }
+
+.icon-btn {
+  min-width: 52px;
+  min-height: 52px;
+  font-size: 1.4rem;
+  border-radius: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  cursor: pointer;
+}
+.icon-btn:hover { background: rgba(255, 255, 255, 0.2); }
+.icon-btn[aria-pressed="false"] { opacity: 0.45; }
+
+/* Δείκτης βημάτων */
+.steps {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.steps li {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  transition: background 0.3s, transform 0.3s;
+}
+.steps li.is-done { background: var(--gold); }
+.steps li.is-current { background: #fff; transform: scale(1.35); }
+
+/* ── Σκηνή ───────────────────────────────────────────────────── */
+.stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(10px, 2.5vw, 28px);
+}
+
+.screen { width: 100%; max-width: 1100px; }
+.screen[hidden] { display: none; }
+
+/* ── Οθόνη έναρξης ───────────────────────────────────────────── */
+.start__card {
+  background: var(--sand);
+  border: 6px solid var(--wood);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: clamp(20px, 5vw, 48px);
+  text-align: center;
+}
+.start__headline {
+  margin: 0 0 12px;
+  font-size: clamp(1.8rem, 6vw, 3rem);
+  color: var(--sea-deep);
+  letter-spacing: 0.04em;
+}
+.start__text { font-size: clamp(1rem, 2.6vw, 1.3rem); margin: 0 0 28px; }
+.start__hint {
+  margin: 24px auto 0;
+  max-width: 46ch;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+/* ── Κουμπιά ─────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: var(--tap);
+  padding: 14px 28px;
+  margin: 6px;
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--sea);
+  border: none;
+  border-bottom: 6px solid #145d85;
+  border-radius: 18px;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.2s;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn:active { transform: translateY(3px); border-bottom-width: 3px; }
+.btn:focus-visible { outline: 4px solid var(--gold-light); outline-offset: 3px; }
+
+.btn--huge {
+  min-height: 84px;
+  font-size: clamp(1.2rem, 3.4vw, 1.7rem);
+  padding: 18px 46px;
+  background: var(--gold);
+  border-bottom-color: #c98a00;
+  color: var(--sea-deep);
+}
+.btn--big { min-height: 72px; font-size: 1.25rem; }
+.btn--small { min-height: 48px; padding: 8px 18px; font-size: 0.95rem; }
+.btn--ghost {
+  background: transparent;
+  color: inherit;
+  border: 3px solid currentColor;
+  border-bottom-width: 3px;
+}
+.btn--ghost:active { transform: translateY(2px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn.is-pulsing { animation: pulse 1.1s ease-in-out infinite; }
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+/* ── Βίντεο ──────────────────────────────────────────────────── */
+.videostage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  background: #06222f;
+  border: 6px solid var(--wood);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.videostage__video {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  background: #06222f;
+}
+.videostage__video[hidden] { display: none; }
+
+/* Placeholder καρέ αντί για πραγματικό βίντεο */
+.placeholder {
+  position: absolute; inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: clamp(16px, 4vw, 44px);
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(160deg, #2a9dd6, #0b3954);
+}
+.placeholder[data-palette="sun"]  { background: linear-gradient(160deg, #ffd166, #f4791f); color: #2b1a00; }
+.placeholder[data-palette="sea"]  { background: linear-gradient(160deg, #7ed0f0, #0b3954); }
+.placeholder[data-palette="gold"] { background: linear-gradient(160deg, #ffe066, #b9770e); color: #2b1a00; }
+
+.placeholder__badge {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.25);
+  color: #fff;
+}
+.placeholder__subtitle { margin: 0; font-size: clamp(1.1rem, 3vw, 1.6rem); font-weight: 700; }
+.placeholder__line {
+  margin: 0;
+  max-width: 34ch;
+  font-size: clamp(1rem, 2.6vw, 1.35rem);
+  line-height: 1.45;
+  min-height: 3.2em;
+}
+.placeholder__note { position: absolute; bottom: 62px; font-size: 0.75rem; opacity: 0.75; margin: 0; }
+
+/* Μπάρα ελέγχου βίντεο */
+.videobar {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 8px 12px 10px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.6) 40%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.videobar__progress {
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.3);
+  overflow: hidden;
+}
+.videobar__progress span {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--gold);
+  transition: width 0.25s linear;
+}
+.videobar__buttons { display: flex; justify-content: flex-end; gap: 6px; }
+.videobar .btn--ghost { color: #fff; }
+.videostage.is-overlaid .videobar { display: none; }
+
+/* ── Overlays πάνω στο βίντεο ─────────────────────────────────── */
+.overlay {
+  position: absolute; inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 3vw, 32px);
+  background: rgba(6, 34, 47, 0.92);
+  overflow-y: auto;
+  animation: fadein 0.35s ease;
+}
+.overlay[hidden] { display: none; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+.overlay__inner { width: 100%; max-width: 900px; text-align: center; color: #fff; }
+.overlay__title {
+  margin: 0 0 8px;
+  font-size: clamp(1.15rem, 3.2vw, 1.9rem);
+  line-height: 1.25;
+}
+.overlay__helper { margin: 0 0 18px; opacity: 0.85; font-size: 0.95rem; }
+.overlay__hint { margin: 10px 0 0; font-size: 0.85rem; opacity: 0.75; }
+
+/* Επιλογές quiz */
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+.option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 12px;
+  min-height: 180px;
+  background: var(--sand);
+  color: var(--ink);
+  border: 4px solid transparent;
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.2s;
+}
+.option:hover { transform: translateY(-4px); }
+.option:focus-visible { outline: 4px solid var(--gold-light); outline-offset: 3px; }
+.option img { width: 86px; height: 86px; pointer-events: none; }
+.option.is-correct { border-color: var(--ok); background: #dff3e3; }
+.option.is-chosen { border-color: var(--gold); }
+.option.is-dimmed { opacity: 0.55; }
+.options.is-answered .option { cursor: default; }
+
+.feedback {
+  margin-top: 18px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius);
+}
+.feedback__text { margin: 0 0 12px; font-size: clamp(1.05rem, 2.8vw, 1.4rem); font-weight: 700; }
+
+/* ── Σωματικό παιχνίδι ───────────────────────────────────────── */
+.overlay--quest { background: rgba(6, 34, 47, 0.96); }
+
+.quest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 4vw, 40px);
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.quest__svg { width: 104px; height: 174px; }
+.quest__sun { transform-origin: 94px 26px; animation: shine 3.2s ease-in-out infinite; }
+.wisp { animation: rise 3s ease-in-out infinite; transform-origin: bottom; }
+.wisp--2 { animation-delay: 0.5s; }
+.wisp--3 { animation-delay: 1s; }
+@keyframes rise {
+  0%   { transform: translateY(12px) scaleY(0.6); opacity: 0.2; }
+  45%  { transform: translateY(0) scaleY(1); opacity: 1; }
+  100% { transform: translateY(-46px) scaleY(1.1); opacity: 0; }
+}
+@keyframes shine {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+
+.quest__steps {
+  text-align: start;
+  margin: 0;
+  padding-inline-start: 24px;
+  max-width: 32ch;
+  font-size: clamp(1rem, 2.4vw, 1.25rem);
+  line-height: 1.5;
+}
+.quest__steps li { margin-bottom: 6px; }
+
+/* Χρονόμετρο */
+.timer { position: relative; width: 132px; height: 132px; margin: 4px auto 10px; }
+.timer__ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+.timer__track, .timer__fill { fill: none; stroke-width: 12; }
+.timer__track { stroke: rgba(255, 255, 255, 0.2); }
+.timer__fill {
+  stroke: var(--gold);
+  stroke-linecap: round;
+  stroke-dasharray: 326.7;         /* 2πr, r = 52 */
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1s linear;
+}
+.timer.is-finished .timer__fill { stroke: var(--ok); }
+.timer__count {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* ── Ανταμοιβή / χάρτης ──────────────────────────────────────── */
+.screen--reward { text-align: center; }
+.reward__title {
+  color: var(--gold-light);
+  font-size: clamp(1.3rem, 4vw, 2.2rem);
+  margin: 0 0 16px;
+}
+.reward__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 760px) {
+  .reward__grid { grid-template-columns: 1fr; }
+}
+
+.mapholder {
+  background: var(--sand-dark);
+  border: 6px solid var(--wood);
+  border-radius: var(--radius);
+  padding: 10px;
+  box-shadow: var(--shadow);
+}
+.mapholder svg { width: 100%; height: auto; display: block; }
+
+/* Κλειδωμένα / ξεκλείδωτα κομμάτια χάρτη */
+.map-piece .piece-art { opacity: 0; transition: opacity 0.9s ease; }
+.map-piece .piece-lock { opacity: 1; transition: opacity 0.9s ease; }
+.map-piece.is-unlocked .piece-art { opacity: 1; }
+.map-piece.is-unlocked .piece-lock { opacity: 0; }
+.map-piece.is-revealing .piece-art { animation: reveal 1.4s ease forwards; }
+@keyframes reveal {
+  0%   { opacity: 0; filter: blur(14px); }
+  100% { opacity: 1; filter: blur(0); }
+}
+.piece-title { font: 700 20px var(--font); fill: #0b3954; }
+.piece-question { font: 700 64px var(--font); fill: #8a6b3b; opacity: 0.7; }
+
+.reward__side { display: flex; flex-direction: column; gap: 14px; }
+.piececard, .itemcard {
+  margin: 0;
+  background: var(--sand);
+  border: 5px solid var(--wood);
+  border-radius: var(--radius);
+  padding: 12px;
+  box-shadow: var(--shadow);
+  animation: pop 0.6s ease;
+}
+.piececard img, .itemcard img { width: 100%; height: auto; max-height: 190px; object-fit: contain; }
+.piececard figcaption, .itemcard figcaption {
+  margin-top: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--sea-deep);
+}
+@keyframes pop {
+  0%   { transform: scale(0.7) rotate(-6deg); opacity: 0; }
+  60%  { transform: scale(1.06) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); }
+}
+
+/* ── Μετάβαση ────────────────────────────────────────────────── */
+.transition__card {
+  background: var(--sand);
+  border: 6px solid var(--wood);
+  border-radius: var(--radius);
+  padding: clamp(20px, 5vw, 48px);
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.transition__eyebrow { margin: 0; letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.8rem; opacity: 0.7; }
+.transition__title { margin: 6px 0 14px; font-size: clamp(1.4rem, 4.4vw, 2.3rem); color: var(--sea-deep); }
+.transition__text { margin: 0 auto 20px; max-width: 44ch; font-size: 1.05rem; }
+.transition__buttons { display: flex; flex-wrap: wrap; justify-content: center; }
+
+/* ── Τσάντα / inventory ──────────────────────────────────────── */
+.bag {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px clamp(10px, 3vw, 24px);
+  background: rgba(11, 57, 84, 0.92);
+  border-top: 3px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+  min-height: 74px;
+}
+.bag__label { font-size: 0.9rem; opacity: 0.8; }
+.bag__items { display: flex; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.bag__items li {
+  width: 56px; height: 56px;
+  display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px dashed rgba(255, 255, 255, 0.35);
+  border-radius: 14px;
+  animation: pop 0.6s ease;
+}
+.bag__items img { width: 40px; height: 46px; }
+
+/* ── Προσβασιμότητα: λιγότερη κίνηση ─────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Μικρές οθόνες σε οριζόντια θέση ─────────────────────────── */
+@media (max-height: 480px) and (orientation: landscape) {
+  .topbar { padding: 4px 10px; }
+  .bag { min-height: 58px; }
+  .timer { width: 96px; height: 96px; }
+  .timer__count { font-size: 1.9rem; }
+  .quest__svg { width: 62px; height: 104px; }
+}

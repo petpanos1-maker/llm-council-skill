@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img"
+     aria-label="Το νερό ανεβαίνει σαν ατμός">
+  <title>Ατμός που ανεβαίνει</title>
+  <circle cx="96" cy="24" r="15" fill="#ffb703"/>
+  <path d="M 0 84 Q 20 74 40 84 T 80 84 T 120 84 L 120 120 L 0 120 Z" fill="#2a9dd6"/>
+  <g stroke="#8ecae6" stroke-width="9" stroke-linecap="round" fill="none">
+    <path d="M 30 80 C 16 56 44 44 30 20"/>
+    <path d="M 62 80 C 48 52 76 40 62 14"/>
+  </g>
+  <g fill="#8ecae6">
+    <circle cx="86" cy="60" r="6"/>
+    <circle cx="98" cy="78" r="5"/>
+  </g>
+</svg>

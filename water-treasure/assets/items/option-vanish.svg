@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img"
+     aria-label="Το νερό εξαφανίζεται για πάντα">
+  <title>Εξαφανίζεται</title>
+  <path d="M 0 84 Q 20 74 40 84 T 80 84 T 120 84 L 120 120 L 0 120 Z" fill="#2a9dd6"/>
+  <g opacity="0.85">
+    <path d="M 46 66 C 46 50 60 42 60 28 C 60 42 74 50 74 66 a 14 14 0 0 1 -28 0 z" fill="#8ecae6"/>
+  </g>
+  <g stroke="#c1121f" stroke-width="10" stroke-linecap="round">
+    <line x1="26" y1="26" x2="94" y2="94"/>
+    <line x1="94" y1="26" x2="26" y2="94"/>
+  </g>
+</svg>

@@ -1,0 +1,33 @@
+{
+  "project": "Ο Θησαυρός του Νερού",
+  "stations": [
+    {
+      "station": 1,
+      "title": "Εξάτμιση",
+      "mapPieceId": "piece-1",
+      "data": "data/station1.json",
+      "available": true
+    },
+    {
+      "station": 2,
+      "title": "Συμπύκνωση",
+      "mapPieceId": "piece-2",
+      "data": "data/station2.json",
+      "available": false
+    },
+    {
+      "station": 3,
+      "title": "Κατακρήμνιση",
+      "mapPieceId": "piece-3",
+      "data": "data/station3.json",
+      "available": false
+    },
+    {
+      "station": 4,
+      "title": "Συλλογή",
+      "mapPieceId": "piece-4",
+      "data": "data/station4.json",
+      "available": false
+    }
+  ]
+}
