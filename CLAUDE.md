@@ -24,5 +24,8 @@
 
 Draft → 2-3 test prompts → run με/χωρίς skill → review (`skill-creator/eval-viewer/generate_review.py`) → iterate. Μην τρέχεις ολόκληρο αυτό το loop για μικρές διορθώσεις περιγραφής/τυπογραφικά — overkill.
 
+## Έρευνα ecosystem
+`references/claude-code-ecosystem.md` — curated top repos + μοντέλο 5 επιπέδων (CLAUDE.md/Skills/Hooks/MCP/Subagents) για γενική βελτίωση του setup. Διάβασέ το πριν προσθέσεις νέο skill/plugin/hook.
+
 ## Commit/PR
 Branch εργασίας: όποιο έχει οριστεί στο session. Ένα commit ανά ουσιαστική αλλαγή, μήνυμα στα αγγλικά, σύντομο.
